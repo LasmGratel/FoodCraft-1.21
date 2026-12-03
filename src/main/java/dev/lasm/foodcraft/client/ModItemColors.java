@@ -7,7 +7,9 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 
-@EventBusSubscriber(modid = FoodCraft.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
+import static net.neoforged.api.distmarker.Dist.CLIENT;
+
+@EventBusSubscriber(value = CLIENT, modid = FoodCraft.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public class ModItemColors extends ItemColors {
     @SubscribeEvent
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {

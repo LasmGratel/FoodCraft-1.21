@@ -12,6 +12,8 @@ import dev.lasm.foodcraft.client.screen.PressureCookerScreen;
 import dev.lasm.foodcraft.client.screen.StoveScreen;
 import dev.lasm.foodcraft.init.ModBlockEntityTypes;
 import dev.lasm.foodcraft.init.ModBlocks;
+import dev.lasm.foodcraft.init.ModDataComponents;
+import dev.lasm.foodcraft.init.ModEffects;
 import dev.lasm.foodcraft.init.ModFeatures;
 import dev.lasm.foodcraft.init.ModFluids;
 import dev.lasm.foodcraft.init.ModItems;
@@ -80,6 +82,8 @@ public final class FoodCraft {
         ModBlockEntityTypes.BLOCK_ENTITY_TYPES.register(modEventBus);
         ModMenuTypes.MENU_TYPES.register(modEventBus);
         ModFeatures.FOLIAGE_PLACER_TYPES.register(modEventBus);
+        ModDataComponents.DATA_COMPONENTS.register(modEventBus);
+        ModEffects.MOB_EFFECTS.register(modEventBus);
 
         // Register our mod's ForgeConfigSpec so that Forge can create and load the config file for us
         modContainer.registerConfig(Type.COMMON, Config.SPEC);
@@ -144,6 +148,7 @@ public final class FoodCraft {
         });
 
         event.registerBlockEntity(ItemHandler.BLOCK, ModBlockEntityTypes.STOVE.get(), (be, side) -> be.inventory);
+        event.registerBlockEntity(ItemHandler.BLOCK, ModBlockEntityTypes.CHOPPING_BOARD.get(), (be, side) -> be.inventory);
     }
 
     private void registerScreens(RegisterMenuScreensEvent event) {

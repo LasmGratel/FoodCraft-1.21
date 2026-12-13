@@ -1,0 +1,31 @@
+{
+    "type": "foodcraft:pot",
+    "minTime": 450,
+    "maxTime": 520,
+    "staples": [
+        {
+            "tag": "c:foods/cooked_pork"
+        },
+        {
+            "tag": "c:foods/cooked_pork"
+        }
+    ],
+    "ingredients": [
+        {
+            "tag": "c:cookingoil"
+        },
+        {
+            "tag": "c:salt"
+        },
+        {
+            "tag": "c:sugar"
+        },
+        {
+            "tag": "c:soysauce"
+        }
+    ],
+    "result": {
+        "id": "foodcraft:braised_pork_feast",
+        "count": 1
+    }
+}

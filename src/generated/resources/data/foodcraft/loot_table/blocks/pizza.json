@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "conditions": [
+            {
+              "block": "foodcraft:pizza",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "servings": "4"
+              }
+            }
+          ],
+          "name": "foodcraft:pizza"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "foodcraft:blocks/pizza"
+}

@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "foodcraft:item/kitchen_knife"
+    "layer0": "foodcraft:item/emerald_knife"
   }
 }

@@ -1,0 +1,11 @@
+{
+  "values": [
+    "foodcraft:cooked_rice",
+    "foodcraft:steamed_buns",
+    "foodcraft:pancakes",
+    {
+      "id": "#c:cooked_rice",
+      "required": false
+    }
+  ]
+}

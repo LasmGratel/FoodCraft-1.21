@@ -70,7 +70,7 @@ public class ChoppingBoardMenu extends AbstractContainerMenu {
         addSlot(new Slot(knifeContainer, 0, 31, 26) {
             @Override
             public boolean mayPlace(@NotNull ItemStack stack) {
-                return stack.is(ModTags.KNIVES);
+                return ModTags.isKnife(stack);
             }
         });
 

@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "block": "foodcraft:chicken_with_chili_sauce",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "servings": "4"
+                  }
+                }
+              ],
+              "name": "foodcraft:chicken_with_chili_sauce"
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:bowl"
+            }
+          ]
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "foodcraft:blocks/chicken_with_chili_sauce"
+}

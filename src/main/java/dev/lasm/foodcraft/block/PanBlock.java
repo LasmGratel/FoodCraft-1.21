@@ -3,11 +3,17 @@ package dev.lasm.foodcraft.block;
 import com.mojang.serialization.MapCodec;
 import dev.lasm.foodcraft.block.entity.PanBlockEntity;
 import dev.lasm.foodcraft.init.ModBlockEntityTypes;
+import dev.lasm.foodcraft.init.ModTags;
 import dev.lasm.foodcraft.util.VoxelShapeHelper;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -71,6 +77,31 @@ public class PanBlock extends BaseMachineBlock {
         return !level.isClientSide ? createTickerHelper(blockEntityType,
             ModBlockEntityTypes.PAN.get(),
             PanBlockEntity::tick) : null;
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (state.getValue(LIT) && random.nextInt(3) == 0) {
+            level.addParticle(
+                ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                pos.getX() + 0.35 + random.nextDouble() * 0.3,
+                pos.getY() + 0.25,
+                pos.getZ() + 0.35 + random.nextDouble() * 0.3,
+                0.0, 0.03, 0.0
+            );
+        }
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+        Player player, InteractionHand hand, BlockHitResult hitResult) {
+        if (ModTags.isSpatula(stack)) {
+            if (!level.isClientSide && level.getBlockEntity(pos) instanceof PanBlockEntity blockEntity) {
+                blockEntity.interactWithSpatula(level, pos, state, player);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
     }
 
     @Override

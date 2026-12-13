@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "foodcraft:dumpling"
+    },
+    {
+      "item": "foodcraft:dumpling"
+    },
+    {
+      "item": "foodcraft:dumpling"
+    },
+    {
+      "item": "foodcraft:dumpling"
+    },
+    {
+      "item": "foodcraft:dumpling"
+    },
+    {
+      "item": "foodcraft:dumpling"
+    },
+    {
+      "item": "minecraft:bowl"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "foodcraft:dumpling_platter"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "block": "foodcraft:dumpling_platter",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "servings": "6"
+                  }
+                }
+              ],
+              "name": "foodcraft:dumpling_platter"
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:bowl"
+            }
+          ]
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "foodcraft:blocks/dumpling_platter"
+}

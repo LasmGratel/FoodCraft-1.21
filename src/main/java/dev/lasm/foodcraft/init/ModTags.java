@@ -1,11 +1,13 @@
 package dev.lasm.foodcraft.init;
 
 import dev.lasm.foodcraft.FoodCraft;
+import dev.lasm.foodcraft.compat.ForeignModTags;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
 public class ModTags {
@@ -15,6 +17,19 @@ public class ModTags {
     public static final TagKey<Item> COOKED_RICE = modItemTag("cooked_rice");
 
     public static final TagKey<Item> KNIVES = commonItemTag("tools/knife");
+    public static final TagKey<Item> C_KNIVES = commonItemTag("tools/knives");
+    public static final TagKey<Item> CHOPSTICKS = modItemTag("chopsticks");
+    public static final TagKey<Item> C_CHOPSTICKS = commonItemTag("tools/chopsticks");
+    public static final TagKey<Item> SPATULAS = modItemTag("spatulas");
+    public static final TagKey<Item> C_SPATULAS = commonItemTag("tools/spatulas");
+    public static final TagKey<Item> C_SPATULA = commonItemTag("tools/spatula");
+
+    public static final TagKey<Item> STAPLE_FOODS = modItemTag("staple_foods");
+    public static final TagKey<Item> COOLING_DRINKS = modItemTag("cooling_drinks");
+    public static final TagKey<Item> SOBERING_DRINKS = modItemTag("sobering_drinks");
+    public static final TagKey<Item> BAR_SNACKS = modItemTag("bar_snacks");
+    public static final TagKey<Item> ALCOHOLIC_DRINKS = modItemTag("alcoholic_drinks");
+    public static final TagKey<Item> ICE_CREAMS = modItemTag("ice_creams");
 
     public static final TagKey<Item> SALT = commonItemTag("salt");
     public static final TagKey<Item> COOKING_OIL = commonItemTag("cookingoil");
@@ -85,5 +100,17 @@ public class ModTags {
 
     public static TagKey<Block> modBlockTag(String path) {
         return BlockTags.create(ResourceLocation.fromNamespaceAndPath(FoodCraft.MOD_ID, path));
+    }
+
+    public static boolean isKnife(ItemStack stack) {
+        return stack.is(KNIVES) || stack.is(C_KNIVES) || stack.is(ForeignModTags.KNIVES);
+    }
+
+    public static boolean isChopsticks(ItemStack stack) {
+        return stack.is(CHOPSTICKS) || stack.is(C_CHOPSTICKS);
+    }
+
+    public static boolean isSpatula(ItemStack stack) {
+        return stack.is(SPATULAS) || stack.is(C_SPATULAS) || stack.is(C_SPATULA);
     }
 }

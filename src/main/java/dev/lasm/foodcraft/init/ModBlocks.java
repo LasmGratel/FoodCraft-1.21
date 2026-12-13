@@ -4,11 +4,15 @@ import dev.lasm.foodcraft.FoodCraft;
 import dev.lasm.foodcraft.block.BeverageMakingMachineBlock;
 import dev.lasm.foodcraft.block.BrewBarrelBlock;
 import dev.lasm.foodcraft.block.ChoppingBoardBlock;
+import dev.lasm.foodcraft.block.FeastBlock;
+import dev.lasm.foodcraft.block.FeastBlock.FeastShape;
 import dev.lasm.foodcraft.block.FruitBlock;
 import dev.lasm.foodcraft.block.FryingPanBlock;
 import dev.lasm.foodcraft.block.MillBlock;
 import dev.lasm.foodcraft.block.ModCropBlock;
 import dev.lasm.foodcraft.block.PanBlock;
+import dev.lasm.foodcraft.block.PizzaBlock;
+import dev.lasm.foodcraft.block.PlatterFeastBlock;
 import dev.lasm.foodcraft.block.PotBlock;
 import dev.lasm.foodcraft.block.PressureCookerBlock;
 import dev.lasm.foodcraft.block.StoveBlock;
@@ -97,6 +101,19 @@ public class ModBlocks {
 
     public static final DeferredBlock<SugarCaneBlock> GREEN_ONION;
 
+    public static final DeferredBlock<FeastBlock> STEAMED_FISH;
+    public static final DeferredBlock<FeastBlock> BOILED_FISH_WITH_PICKLED_CABBAGE;
+    public static final DeferredBlock<FeastBlock> SPICY_FISH;
+    public static final DeferredBlock<FeastBlock> BOILED_BEEF;
+    public static final DeferredBlock<FeastBlock> SLICED_COLD_CHICKEN;
+    public static final DeferredBlock<FeastBlock> SCALLION_CHICKEN;
+    public static final DeferredBlock<FeastBlock> CHICKEN_WITH_CHILI_SAUCE;
+    public static final DeferredBlock<FeastBlock> PEPPERY_CHICKEN;
+    public static final DeferredBlock<FeastBlock> MUSHROOM_CHICKEN_SOUP;
+    public static final DeferredBlock<PizzaBlock> PIZZA;
+    public static final DeferredBlock<PlatterFeastBlock> DUMPLING_PLATTER;
+    public static final DeferredBlock<FeastBlock> BRAISED_PORK_FEAST;
+
     public static Properties miscBlock() {
         return Properties.ofFullCopy(Blocks.IRON_BLOCK);
     }
@@ -105,12 +122,24 @@ public class ModBlocks {
         return Properties.ofFullCopy(Blocks.CRAFTER);
     }
 
+    public static Properties machineBlockNoOcclusion() {
+        return Properties.ofFullCopy(Blocks.CRAFTER).noOcclusion();
+    }
+
     public static Properties fruitBlock() {
         return Properties.of().noOcclusion().mapColor(MapColor.PLANT).sound(SoundType.CROP).pushReaction(PushReaction.DESTROY);
     }
 
     public static Properties saplingBlock() {
         return Properties.of().noCollission().randomTicks().instabreak().sound(SoundType.GRASS);
+    }
+
+    public static Properties feastBlock() {
+        return Properties.of()
+            .noOcclusion()
+            .strength(0.5F)
+            .sound(SoundType.DECORATED_POT)
+            .pushReaction(PushReaction.DESTROY);
     }
 
     public static Properties cropBlock() {
@@ -125,15 +154,15 @@ public class ModBlocks {
 
     static {
         MACHINE_CASING = BLOCKS.register("machine_casing", () -> new Block(miscBlock()));
-        PRESSURE_COOKER = BLOCKS.register("pressure_cooker", () -> new PressureCookerBlock(machineBlock()));
+        PRESSURE_COOKER = BLOCKS.register("pressure_cooker", () -> new PressureCookerBlock(machineBlockNoOcclusion()));
         STOVE = BLOCKS.register("stove", () -> new StoveBlock(machineBlock()));
-        BEVERAGE_MAKING = BLOCKS.register("beverage_making", () -> new BeverageMakingMachineBlock(machineBlock()));
-        BREW_BARREL = BLOCKS.register("brew_barrel", () -> new BrewBarrelBlock(machineBlock()));
-        CHOPPING_BOARD = BLOCKS.register("chopping_board", () -> new ChoppingBoardBlock(machineBlock()));
-        FRYING_PAN = BLOCKS.register("frying_pan", () -> new FryingPanBlock(machineBlock()));
-        PAN = BLOCKS.register("pan", () -> new PanBlock(machineBlock()));
-        POT = BLOCKS.register("pot", () -> new PotBlock(machineBlock()));
-        MILL = BLOCKS.register("mill", () -> new MillBlock(machineBlock()));
+        BEVERAGE_MAKING = BLOCKS.register("beverage_making", () -> new BeverageMakingMachineBlock(machineBlockNoOcclusion()));
+        BREW_BARREL = BLOCKS.register("brew_barrel", () -> new BrewBarrelBlock(machineBlockNoOcclusion()));
+        CHOPPING_BOARD = BLOCKS.register("chopping_board", () -> new ChoppingBoardBlock(machineBlockNoOcclusion()));
+        FRYING_PAN = BLOCKS.register("frying_pan", () -> new FryingPanBlock(machineBlockNoOcclusion()));
+        PAN = BLOCKS.register("pan", () -> new PanBlock(machineBlockNoOcclusion()));
+        POT = BLOCKS.register("pot", () -> new PotBlock(machineBlockNoOcclusion()));
+        MILL = BLOCKS.register("mill", () -> new MillBlock(machineBlockNoOcclusion()));
 
         COOKING_OIL_FLOWING = BLOCKS.register("cooking_oil_flow", () -> new LiquidBlock(ModFluids.COOKING_OIL_FLOWING.get(), Properties.of()));
 
@@ -192,5 +221,41 @@ public class ModBlocks {
         ADZUKI_BEAN = BLOCKS.register("adzuki_bean", () -> new ModCropBlock(cropBlock(), ModItems.ADZUKI_BEAN));
 
         GREEN_ONION = BLOCKS.register("green_onion", () -> new SugarCaneBlock(Properties.ofFullCopy(Blocks.SUGAR_CANE)));
+
+        STEAMED_FISH = BLOCKS.register("steamed_fish", () -> new FeastBlock(
+            feastBlock(), () -> FoodValues.STEAMED_FISH_SERVING, ModItems.STEAMED_FISH_SERVING, null,
+            true, false, false, FeastShape.OVAL_PLATE));
+        BOILED_FISH_WITH_PICKLED_CABBAGE = BLOCKS.register("boiled_fish_with_pickled_cabbage", () -> new FeastBlock(
+            feastBlock(), () -> FoodValues.BOILED_FISH_WITH_PICKLED_CABBAGE_SERVING, ModItems.BOILED_FISH_WITH_PICKLED_CABBAGE_SERVING, null,
+            true, false, false, FeastShape.BASIN));
+        SPICY_FISH = BLOCKS.register("spicy_fish", () -> new FeastBlock(
+            feastBlock(), () -> FoodValues.SPICY_FISH_SERVING, ModItems.SPICY_FISH_SERVING, null,
+            true, false, false, FeastShape.BASIN));
+        BOILED_BEEF = BLOCKS.register("boiled_beef", () -> new FeastBlock(
+            feastBlock(), () -> FoodValues.BOILED_BEEF_SERVING, ModItems.BOILED_BEEF_SERVING, null,
+            true, false, false, FeastShape.BASIN));
+        SLICED_COLD_CHICKEN = BLOCKS.register("sliced_cold_chicken", () -> new FeastBlock(
+            feastBlock(), () -> FoodValues.SLICED_COLD_CHICKEN_SERVING, ModItems.SLICED_COLD_CHICKEN_SERVING, null,
+            false, false, false, FeastShape.ROUND_PLATE));
+        SCALLION_CHICKEN = BLOCKS.register("scallion_chicken", () -> new FeastBlock(
+            feastBlock(), () -> FoodValues.SCALLION_CHICKEN_SERVING, ModItems.SCALLION_CHICKEN_SERVING, null,
+            true, false, false, FeastShape.ROUND_PLATE));
+        CHICKEN_WITH_CHILI_SAUCE = BLOCKS.register("chicken_with_chili_sauce", () -> new FeastBlock(
+            feastBlock(), () -> FoodValues.CHICKEN_WITH_CHILI_SAUCE_SERVING, ModItems.CHICKEN_WITH_CHILI_SAUCE_SERVING, null,
+            true, false, false, FeastShape.ROUND_PLATE));
+        PEPPERY_CHICKEN = BLOCKS.register("peppery_chicken", () -> new FeastBlock(
+            feastBlock(), () -> FoodValues.PEPPERY_CHICKEN_SERVING, ModItems.PEPPERY_CHICKEN_SERVING, null,
+            false, false, false, FeastShape.ROUND_PLATE));
+        MUSHROOM_CHICKEN_SOUP = BLOCKS.register("mushroom_chicken_soup", () -> new FeastBlock(
+            feastBlock(), () -> FoodValues.MUSHROOM_CHICKEN_SOUP_SERVING, ModItems.MUSHROOM_CHICKEN_SOUP_SERVING, null,
+            false, false, false, FeastShape.SOUP_POT));
+        PIZZA = BLOCKS.register("pizza", () -> new PizzaBlock(
+            feastBlock().sound(SoundType.WOOL), () -> FoodValues.PIZZA_SLICE, ModItems.PIZZA_SLICE));
+        DUMPLING_PLATTER = BLOCKS.register("dumpling_platter", () -> new PlatterFeastBlock(
+            feastBlock(), () -> FoodValues.DUMPLING_PLATTER_SERVING, null, ModItems.DUMPLING,
+            false, true, false, FeastShape.ROUND_PLATE));
+        BRAISED_PORK_FEAST = BLOCKS.register("braised_pork_feast", () -> new FeastBlock(
+            feastBlock(), () -> FoodValues.BRAISED_PORK_SERVING, ModItems.BRAISED_PORK_SERVING, null,
+            true, false, false, FeastShape.ROUND_PLATE));
     }
 }

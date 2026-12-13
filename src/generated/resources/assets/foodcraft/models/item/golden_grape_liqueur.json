@@ -1,7 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "foodcraft:item/liqueur",
-    "layer1": "foodcraft:item/liqueur_overlay"
+    "layer0": "foodcraft:item/golden_grape_liqueur"
   }
 }

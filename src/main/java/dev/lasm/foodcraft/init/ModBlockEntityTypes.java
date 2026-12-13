@@ -3,6 +3,7 @@ package dev.lasm.foodcraft.init;
 import dev.lasm.foodcraft.FoodCraft;
 import dev.lasm.foodcraft.block.entity.BeverageMakingBlockEntity;
 import dev.lasm.foodcraft.block.entity.BrewBarrelBlockEntity;
+import dev.lasm.foodcraft.block.entity.ChoppingBoardBlockEntity;
 import dev.lasm.foodcraft.block.entity.FryingPanBlockEntity;
 import dev.lasm.foodcraft.block.entity.MillBlockEntity;
 import dev.lasm.foodcraft.block.entity.PanBlockEntity;
@@ -56,5 +57,10 @@ public class ModBlockEntityTypes {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BeverageMakingBlockEntity>> BEVERAGE_MAKING = BLOCK_ENTITY_TYPES.register(
         "beverage_making",
         () -> BlockEntityType.Builder.of(BeverageMakingBlockEntity::new, ModBlocks.BEVERAGE_MAKING.get()).build(null)
+    );
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ChoppingBoardBlockEntity>> CHOPPING_BOARD = BLOCK_ENTITY_TYPES.register(
+        "chopping_board",
+        () -> BlockEntityType.Builder.of(ChoppingBoardBlockEntity::new, ModBlocks.CHOPPING_BOARD.get()).build(null)
     );
 }

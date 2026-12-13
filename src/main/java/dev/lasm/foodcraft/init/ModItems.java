@@ -1,6 +1,10 @@
 package dev.lasm.foodcraft.init;
 
 import dev.lasm.foodcraft.FoodCraft;
+import dev.lasm.foodcraft.item.ChopsticksItem;
+import dev.lasm.foodcraft.item.DrinkItem;
+import dev.lasm.foodcraft.item.FeastBlockItem;
+import dev.lasm.foodcraft.item.SpatulaItem;
 import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -28,6 +32,9 @@ public class ModItems {
     public static final DeferredItem<Item> DIAMOND_KNIFE;
     public static final DeferredItem<Item> EMERALD_KNIFE;
     public static final DeferredItem<Item> WRENCH;
+    public static final DeferredItem<Item> BAMBOO_CHOPSTICKS;
+    public static final DeferredItem<Item> WOODEN_CHOPSTICKS;
+    public static final DeferredItem<Item> WOODEN_SPATULA;
 
      // Plants
     public static final DeferredItem<BlockItem> CORN;
@@ -160,7 +167,7 @@ public class ModItems {
 
     public static final DeferredItem<Item> EGG_CUSTARD;
     public static final DeferredItem<Item> MUSHROOM_EGG_SOUP;
-    public static final DeferredItem<Item> MUSHROOM_CHICKEN_SOUP;
+    public static final DeferredItem<BlockItem> MUSHROOM_CHICKEN_SOUP;
     public static final DeferredItem<Item> NOODLES;
     public static final DeferredItem<Item> CROSSING_BRIDGE_NOODLES;
     public static final DeferredItem<Item> PASTA;
@@ -177,16 +184,16 @@ public class ModItems {
     public static final DeferredItem<Item> PORK_BRAISED_IN_BROWN_SAUCE_RICE;
     public static final DeferredItem<Item> TWICE_COOKED_PORK_SLICES_RICE;
     public static final DeferredItem<Item> ORLEAN_CHICKEN_WINGS_RICE;
-    public static final DeferredItem<Item> SLICED_COLD_CHICKEN;
-    public static final DeferredItem<Item> SCALLION_CHICKEN;
-    public static final DeferredItem<Item> CHICKEN_WITH_CHILI_SAUCE;
-    public static final DeferredItem<Item> PEPPERY_CHICKEN;
-    public static final DeferredItem<Item> STEAMED_FISH;
-    public static final DeferredItem<Item> SPICY_FISH;
-    public static final DeferredItem<Item> BOILED_FISH_WITH_PICKLED_CABBAGE;
+    public static final DeferredItem<BlockItem> SLICED_COLD_CHICKEN;
+    public static final DeferredItem<BlockItem> SCALLION_CHICKEN;
+    public static final DeferredItem<BlockItem> CHICKEN_WITH_CHILI_SAUCE;
+    public static final DeferredItem<BlockItem> PEPPERY_CHICKEN;
+    public static final DeferredItem<BlockItem> STEAMED_FISH;
+    public static final DeferredItem<BlockItem> SPICY_FISH;
+    public static final DeferredItem<BlockItem> BOILED_FISH_WITH_PICKLED_CABBAGE;
     public static final DeferredItem<Item> COKE_CHICKEN_RICE;
     public static final DeferredItem<Item> CURRY_RICE;
-    public static final DeferredItem<Item> BOILED_BEEF;
+    public static final DeferredItem<BlockItem> BOILED_BEEF;
     public static final DeferredItem<Item> PORK_FRIED_PASTA;
     public static final DeferredItem<Item> BEEF_FRIED_PASTA;
     public static final DeferredItem<Item> CHICKEN_FRIED_PASTA;
@@ -234,8 +241,23 @@ public class ModItems {
     public static final DeferredItem<Item> BACON;
     public static final DeferredItem<Item> FRIED_SAUSAGE;
     public static final DeferredItem<Item> CHEESE;
-    public static final DeferredItem<Item> PIZZA;
+    public static final DeferredItem<BlockItem> PIZZA;
+    public static final DeferredItem<BlockItem> DUMPLING_PLATTER;
+    public static final DeferredItem<BlockItem> BRAISED_PORK_FEAST;
     public static final DeferredItem<Item> HAMBURGER;
+
+    // Feast single-serving items
+    public static final DeferredItem<Item> STEAMED_FISH_SERVING;
+    public static final DeferredItem<Item> BOILED_FISH_WITH_PICKLED_CABBAGE_SERVING;
+    public static final DeferredItem<Item> SPICY_FISH_SERVING;
+    public static final DeferredItem<Item> BOILED_BEEF_SERVING;
+    public static final DeferredItem<Item> SLICED_COLD_CHICKEN_SERVING;
+    public static final DeferredItem<Item> SCALLION_CHICKEN_SERVING;
+    public static final DeferredItem<Item> CHICKEN_WITH_CHILI_SAUCE_SERVING;
+    public static final DeferredItem<Item> PEPPERY_CHICKEN_SERVING;
+    public static final DeferredItem<Item> MUSHROOM_CHICKEN_SOUP_SERVING;
+    public static final DeferredItem<Item> BRAISED_PORK_SERVING;
+    public static final DeferredItem<Item> PIZZA_SLICE;
     public static final DeferredItem<Item> SQUID_MEAT;
     public static final DeferredItem<Item> COOKED_SQUID_MEAT;
     public static final DeferredItem<Item> SQUID_SLICE;
@@ -317,6 +339,15 @@ public class ModItems {
 
     public static DeferredItem<BlockItem> blockItem(Holder<Block> block, Item.Properties properties) {
         return ITEMS.registerSimpleBlockItem(block, properties);
+    }
+
+    public static DeferredItem<BlockItem> feastBlockItem(Holder<Block> block) {
+        return ITEMS.register(block.unwrapKey().orElseThrow().location().getPath(),
+            () -> new FeastBlockItem(block.value(), new Item.Properties()));
+    }
+
+    public static Item.Properties servingItem(FoodProperties food) {
+        return new Item.Properties().food(food).stacksTo(16);
     }
 
     public static Item.Properties knifeItem(Tier tier) {
@@ -438,6 +469,9 @@ public class ModItems {
         WHITE_RADISH_SHREDDED = ITEMS.register("white_radish_shredded", () -> new Item(miscItem()));
         RED_BEAN_PASTE = ITEMS.register("red_bean_paste", () -> new Item(miscItem()));
         WRENCH = ITEMS.register("wrench", () -> new Item(miscItem()));
+        BAMBOO_CHOPSTICKS = ITEMS.register("bamboo_chopsticks", () -> new ChopsticksItem(miscItem()));
+        WOODEN_CHOPSTICKS = ITEMS.register("wooden_chopsticks", () -> new ChopsticksItem(miscItem()));
+        WOODEN_SPATULA = ITEMS.register("wooden_spatula", () -> new SpatulaItem(miscItem()));
         JINKELA = ITEMS.register("jinkela", () -> new BoneMealItem(miscItem().component(
             DataComponents.LORE, new ItemLore(List.of(Component.translatable("item.foodcraft.jinkela.lore"))))) {
             @Override
@@ -449,7 +483,7 @@ public class ModItems {
 
         EGG_CUSTARD = ITEMS.register("egg_custard", () -> new Item(foodItem(FoodValues.EGG_CUSTARD)));
         MUSHROOM_EGG_SOUP = ITEMS.register("mushroom_egg_soup", () -> new Item(foodItem(FoodValues.MUSHROOM_EGG_SOUP)));
-        MUSHROOM_CHICKEN_SOUP = ITEMS.register("mushroom_chicken_soup", () -> new Item(foodItem(FoodValues.MUSHROOM_CHICKEN_SOUP)));
+        MUSHROOM_CHICKEN_SOUP = feastBlockItem(ModBlocks.MUSHROOM_CHICKEN_SOUP);
         NOODLES = ITEMS.register("noodles", () -> new Item(foodItem(FoodValues.NOODLES)));
         CROSSING_BRIDGE_NOODLES = ITEMS.register("crossing_bridge_noodles", () -> new Item(foodItem(FoodValues.CROSSING_BRIDGE_NOODLES)));
         PASTA = ITEMS.register("pasta", () -> new Item(foodItem(FoodValues.PASTA)));
@@ -466,16 +500,16 @@ public class ModItems {
         PORK_BRAISED_IN_BROWN_SAUCE_RICE = ITEMS.register("pork_braised_in_brown_sauce_rice", () -> new Item(foodItem(FoodValues.PORK_BRAISED_IN_BROWN_SAUCE_RICE)));
         TWICE_COOKED_PORK_SLICES_RICE = ITEMS.register("twice_cooked_pork_slices_rice", () -> new Item(foodItem(FoodValues.TWICE_COOKED_PORK_SLICES_RICE)));
         ORLEAN_CHICKEN_WINGS_RICE = ITEMS.register("orlean_chicken_wings_rice", () -> new Item(foodItem(FoodValues.ORLEAN_CHICKEN_WINGS_RICE)));
-        SLICED_COLD_CHICKEN = ITEMS.register("sliced_cold_chicken", () -> new Item(foodItem(FoodValues.SLICED_COLD_CHICKEN)));
-        SCALLION_CHICKEN = ITEMS.register("scallion_chicken", () -> new Item(foodItem(FoodValues.SCALLION_CHICKEN)));
-        CHICKEN_WITH_CHILI_SAUCE = ITEMS.register("chicken_with_chili_sauce", () -> new Item(foodItem(FoodValues.CHICKEN_WITH_CHILI_SAUCE)));
-        PEPPERY_CHICKEN = ITEMS.register("peppery_chicken", () -> new Item(foodItem(FoodValues.PEPPERY_CHICKEN)));
-        STEAMED_FISH = ITEMS.register("steamed_fish", () -> new Item(foodItem(FoodValues.STEAMED_FISH)));
-        SPICY_FISH = ITEMS.register("spicy_fish", () -> new Item(foodItem(FoodValues.SPICY_FISH)));
-        BOILED_FISH_WITH_PICKLED_CABBAGE = ITEMS.register("boiled_fish_with_pickled_cabbage", () -> new Item(foodItem(FoodValues.BOILED_FISH_WITH_PICKLED_CABBAGE)));
+        SLICED_COLD_CHICKEN = feastBlockItem(ModBlocks.SLICED_COLD_CHICKEN);
+        SCALLION_CHICKEN = feastBlockItem(ModBlocks.SCALLION_CHICKEN);
+        CHICKEN_WITH_CHILI_SAUCE = feastBlockItem(ModBlocks.CHICKEN_WITH_CHILI_SAUCE);
+        PEPPERY_CHICKEN = feastBlockItem(ModBlocks.PEPPERY_CHICKEN);
+        STEAMED_FISH = feastBlockItem(ModBlocks.STEAMED_FISH);
+        SPICY_FISH = feastBlockItem(ModBlocks.SPICY_FISH);
+        BOILED_FISH_WITH_PICKLED_CABBAGE = feastBlockItem(ModBlocks.BOILED_FISH_WITH_PICKLED_CABBAGE);
         COKE_CHICKEN_RICE = ITEMS.register("coke_chicken_rice", () -> new Item(foodItem(FoodValues.COKE_CHICKEN_RICE)));
         CURRY_RICE = ITEMS.register("curry_rice", () -> new Item(foodItem(FoodValues.CURRY_RICE)));
-        BOILED_BEEF = ITEMS.register("boiled_beef", () -> new Item(foodItem(FoodValues.BOILED_BEEF)));
+        BOILED_BEEF = feastBlockItem(ModBlocks.BOILED_BEEF);
         PORK_FRIED_PASTA = ITEMS.register("pork_fried_pasta", () -> new Item(foodItem(FoodValues.PORK_FRIED_PASTA)));
         BEEF_FRIED_PASTA = ITEMS.register("beef_fried_pasta", () -> new Item(foodItem(FoodValues.BEEF_FRIED_PASTA)));
         CHICKEN_FRIED_PASTA = ITEMS.register("chicken_fried_pasta", () -> new Item(foodItem(FoodValues.CHICKEN_FRIED_PASTA)));
@@ -523,8 +557,22 @@ public class ModItems {
         BACON = ITEMS.register("bacon", () -> new Item(foodItem(FoodValues.BACON)));
         FRIED_SAUSAGE = ITEMS.register("fried_sausage", () -> new Item(foodItem(FoodValues.FRIED_SAUSAGE)));
         CHEESE = ITEMS.register("cheese", () -> new Item(foodItem(FoodValues.CHEESE)));
-        PIZZA = ITEMS.register("pizza", () -> new Item(foodItem(FoodValues.PIZZA)));
+        PIZZA = feastBlockItem(ModBlocks.PIZZA);
+        DUMPLING_PLATTER = feastBlockItem(ModBlocks.DUMPLING_PLATTER);
+        BRAISED_PORK_FEAST = feastBlockItem(ModBlocks.BRAISED_PORK_FEAST);
         HAMBURGER = ITEMS.register("hamburger", () -> new Item(foodItem(FoodValues.HAMBURGER)));
+
+        STEAMED_FISH_SERVING = ITEMS.register("steamed_fish_serving", () -> new Item(servingItem(FoodValues.STEAMED_FISH_SERVING)));
+        BOILED_FISH_WITH_PICKLED_CABBAGE_SERVING = ITEMS.register("boiled_fish_with_pickled_cabbage_serving", () -> new Item(servingItem(FoodValues.BOILED_FISH_WITH_PICKLED_CABBAGE_SERVING)));
+        SPICY_FISH_SERVING = ITEMS.register("spicy_fish_serving", () -> new Item(servingItem(FoodValues.SPICY_FISH_SERVING)));
+        BOILED_BEEF_SERVING = ITEMS.register("boiled_beef_serving", () -> new Item(servingItem(FoodValues.BOILED_BEEF_SERVING)));
+        SLICED_COLD_CHICKEN_SERVING = ITEMS.register("sliced_cold_chicken_serving", () -> new Item(servingItem(FoodValues.SLICED_COLD_CHICKEN_SERVING)));
+        SCALLION_CHICKEN_SERVING = ITEMS.register("scallion_chicken_serving", () -> new Item(servingItem(FoodValues.SCALLION_CHICKEN_SERVING)));
+        CHICKEN_WITH_CHILI_SAUCE_SERVING = ITEMS.register("chicken_with_chili_sauce_serving", () -> new Item(servingItem(FoodValues.CHICKEN_WITH_CHILI_SAUCE_SERVING)));
+        PEPPERY_CHICKEN_SERVING = ITEMS.register("peppery_chicken_serving", () -> new Item(servingItem(FoodValues.PEPPERY_CHICKEN_SERVING)));
+        MUSHROOM_CHICKEN_SOUP_SERVING = ITEMS.register("mushroom_chicken_soup_serving", () -> new Item(servingItem(FoodValues.MUSHROOM_CHICKEN_SOUP_SERVING)));
+        BRAISED_PORK_SERVING = ITEMS.register("braised_pork_serving", () -> new Item(servingItem(FoodValues.BRAISED_PORK_SERVING)));
+        PIZZA_SLICE = ITEMS.register("pizza_slice", () -> new Item(foodItem(FoodValues.PIZZA_SLICE)));
         SQUID_MEAT = ITEMS.register("squid_meat", () -> new Item(foodItem(FoodValues.SQUID_MEAT)));
         COOKED_SQUID_MEAT = ITEMS.register("cooked_squid_meat", () -> new Item(foodItem(FoodValues.COOKED_SQUID_MEAT)));
         SQUID_SLICE = ITEMS.register("squid_slice", () -> new Item(foodItem(FoodValues.SQUID_SLICE)));
@@ -533,61 +581,61 @@ public class ModItems {
         POPCORN = ITEMS.register("popcorn", () -> new Item(foodItem(FoodValues.POPCORN)));
         COOKIE = ITEMS.register("cookie", () -> new Item(foodItem(FoodValues.COOKIE)));
         SMILEY_COOKIE = ITEMS.register("smiley_cookie", () -> new Item(foodItem(FoodValues.SMILEY_COOKIE)));
-        SOYMILK = ITEMS.register("soymilk", () -> new Item(foodItem(FoodValues.SOYMILK)));
-        HOT_CHOCOLATE = ITEMS.register("hot_chocolate", () -> new Item(foodItem(FoodValues.HOT_CHOCOLATE)));
-        CHOCOLATE_MILK = ITEMS.register("chocolate_milk", () -> new Item(foodItem(FoodValues.CHOCOLATE_MILK)));
-        CARROT_JUICE = ITEMS.register("carrot_juice", () -> new Item(foodItem(FoodValues.CARROT_JUICE)));
-        APPLE_JUICE = ITEMS.register("apple_juice", () -> new Item(foodItem(FoodValues.APPLE_JUICE)));
-        GRAPEFRUIT_JUICE = ITEMS.register("grapefruit_juice", () -> new Item(foodItem(FoodValues.FRUIT_JUICE)));
-        CHERRY_JUICE = ITEMS.register("cherry_juice", () -> new Item(foodItem(FoodValues.FRUIT_JUICE)));
-        COCONUT_JUICE = ITEMS.register("coconut_juice", () -> new Item(foodItem(FoodValues.FRUIT_JUICE)));
-        BANANA_JUICE = ITEMS.register("banana_juice", () -> new Item(foodItem(FoodValues.FRUIT_JUICE)));
-        PEACH_JUICE = ITEMS.register("peach_juice", () -> new Item(foodItem(FoodValues.FRUIT_JUICE)));
-        PERSIMMON_JUICE = ITEMS.register("persimmon_juice", () -> new Item(foodItem(FoodValues.FRUIT_JUICE)));
-        POMEGRANATE_JUICE = ITEMS.register("pomegranate_juice", () -> new Item(foodItem(FoodValues.FRUIT_JUICE)));
-        HAWTHORN_JUICE = ITEMS.register("hawthorn_juice", () -> new Item(foodItem(FoodValues.FRUIT_JUICE)));
-        LOQUAT_JUICE = ITEMS.register("loquat_juice", () -> new Item(foodItem(FoodValues.FRUIT_JUICE)));
-        LEMON_JUICE = ITEMS.register("lemon_juice", () -> new Item(foodItem(FoodValues.FRUIT_JUICE)));
-        PAPAYA_JUICE = ITEMS.register("papaya_juice", () -> new Item(foodItem(FoodValues.FRUIT_JUICE)));
-        LONGAN_JUICE = ITEMS.register("longan_juice", () -> new Item(foodItem(FoodValues.FRUIT_JUICE)));
-        MANGO_JUICE = ITEMS.register("mango_juice", () -> new Item(foodItem(FoodValues.FRUIT_JUICE)));
-        LITCHI_JUICE = ITEMS.register("litchi_juice", () -> new Item(foodItem(FoodValues.FRUIT_JUICE)));
-        PEAR_JUICE = ITEMS.register("pear_juice", () -> new Item(foodItem(FoodValues.FRUIT_JUICE)));
-        ORANGE_JUICE = ITEMS.register("orange_juice", () -> new Item(foodItem(FoodValues.FRUIT_JUICE)));
-        DATE_JUICE = ITEMS.register("date_juice", () -> new Item(foodItem(FoodValues.FRUIT_JUICE)));
-        STRAWBERRY_JUICE = ITEMS.register("strawberry_juice", () -> new Item(foodItem(FoodValues.FRUIT_JUICE)));
-        GRAPE_JUICE = ITEMS.register("grape_juice", () -> new Item(foodItem(FoodValues.FRUIT_JUICE)));
-        GOLDEN_GRAPE_JUICE = ITEMS.register("golden_grape_juice", () -> new Item(foodItem(FoodValues.GOLDEN_GRAPE_JUICE)));
-        GOLDEN_APPLE_JUICE = ITEMS.register("golden_apple_juice", () -> new Item(foodItem(FoodValues.GOLDEN_APPLE_JUICE)));
-        SOYBEAN_MILK = ITEMS.register("soybean_milk", () -> new Item(foodItem(FoodValues.SOYBEAN_MILK)));
-        COLA = ITEMS.register("cola", () -> new Item(foodItem(FoodValues.COLA)));
-        FANTA = ITEMS.register("fanta", () -> new Item(foodItem(FoodValues.FANTA)));
-        SPRITE = ITEMS.register("sprite", () -> new Item(foodItem(FoodValues.SPRITE)));
-        MELON_JUICE = ITEMS.register("melon_juice", () -> new Item(foodItem(FoodValues.MELON_JUICE)));
-        TEA = ITEMS.register("tea", () -> new Item(foodItem(FoodValues.TEA)));
-        MILK_TEA = ITEMS.register("milk_tea", () -> new Item(foodItem(FoodValues.MILK_TEA)));
-        COFFEE = ITEMS.register("coffee", () -> new Item(foodItem(FoodValues.COFFEE)));
-        SUGAR_WITH_WATER = ITEMS.register("sugar_with_water", () -> new Item(foodItem(FoodValues.SUGAR_WITH_WATER)));
-        COCONUT_JUICE_MILK = ITEMS.register("coconut_juice_milk", () -> new Item(foodItem(FoodValues.COCONUT_JUICE_MILK)));
+        SOYMILK = ITEMS.register("soymilk", () -> new DrinkItem(foodItem(FoodValues.SOYMILK)));
+        HOT_CHOCOLATE = ITEMS.register("hot_chocolate", () -> new DrinkItem(foodItem(FoodValues.HOT_CHOCOLATE)));
+        CHOCOLATE_MILK = ITEMS.register("chocolate_milk", () -> new DrinkItem(foodItem(FoodValues.CHOCOLATE_MILK)));
+        CARROT_JUICE = ITEMS.register("carrot_juice", () -> new DrinkItem(foodItem(FoodValues.CARROT_JUICE)));
+        APPLE_JUICE = ITEMS.register("apple_juice", () -> new DrinkItem(foodItem(FoodValues.APPLE_JUICE)));
+        GRAPEFRUIT_JUICE = ITEMS.register("grapefruit_juice", () -> new DrinkItem(foodItem(FoodValues.FRUIT_JUICE)));
+        CHERRY_JUICE = ITEMS.register("cherry_juice", () -> new DrinkItem(foodItem(FoodValues.FRUIT_JUICE)));
+        COCONUT_JUICE = ITEMS.register("coconut_juice", () -> new DrinkItem(foodItem(FoodValues.FRUIT_JUICE)));
+        BANANA_JUICE = ITEMS.register("banana_juice", () -> new DrinkItem(foodItem(FoodValues.FRUIT_JUICE)));
+        PEACH_JUICE = ITEMS.register("peach_juice", () -> new DrinkItem(foodItem(FoodValues.FRUIT_JUICE)));
+        PERSIMMON_JUICE = ITEMS.register("persimmon_juice", () -> new DrinkItem(foodItem(FoodValues.FRUIT_JUICE)));
+        POMEGRANATE_JUICE = ITEMS.register("pomegranate_juice", () -> new DrinkItem(foodItem(FoodValues.FRUIT_JUICE)));
+        HAWTHORN_JUICE = ITEMS.register("hawthorn_juice", () -> new DrinkItem(foodItem(FoodValues.FRUIT_JUICE)));
+        LOQUAT_JUICE = ITEMS.register("loquat_juice", () -> new DrinkItem(foodItem(FoodValues.FRUIT_JUICE)));
+        LEMON_JUICE = ITEMS.register("lemon_juice", () -> new DrinkItem(foodItem(FoodValues.FRUIT_JUICE)));
+        PAPAYA_JUICE = ITEMS.register("papaya_juice", () -> new DrinkItem(foodItem(FoodValues.FRUIT_JUICE)));
+        LONGAN_JUICE = ITEMS.register("longan_juice", () -> new DrinkItem(foodItem(FoodValues.FRUIT_JUICE)));
+        MANGO_JUICE = ITEMS.register("mango_juice", () -> new DrinkItem(foodItem(FoodValues.FRUIT_JUICE)));
+        LITCHI_JUICE = ITEMS.register("litchi_juice", () -> new DrinkItem(foodItem(FoodValues.FRUIT_JUICE)));
+        PEAR_JUICE = ITEMS.register("pear_juice", () -> new DrinkItem(foodItem(FoodValues.FRUIT_JUICE)));
+        ORANGE_JUICE = ITEMS.register("orange_juice", () -> new DrinkItem(foodItem(FoodValues.FRUIT_JUICE)));
+        DATE_JUICE = ITEMS.register("date_juice", () -> new DrinkItem(foodItem(FoodValues.FRUIT_JUICE)));
+        STRAWBERRY_JUICE = ITEMS.register("strawberry_juice", () -> new DrinkItem(foodItem(FoodValues.FRUIT_JUICE)));
+        GRAPE_JUICE = ITEMS.register("grape_juice", () -> new DrinkItem(foodItem(FoodValues.FRUIT_JUICE)));
+        GOLDEN_GRAPE_JUICE = ITEMS.register("golden_grape_juice", () -> new DrinkItem(foodItem(FoodValues.GOLDEN_GRAPE_JUICE)));
+        GOLDEN_APPLE_JUICE = ITEMS.register("golden_apple_juice", () -> new DrinkItem(foodItem(FoodValues.GOLDEN_APPLE_JUICE)));
+        SOYBEAN_MILK = ITEMS.register("soybean_milk", () -> new DrinkItem(foodItem(FoodValues.SOYBEAN_MILK)));
+        COLA = ITEMS.register("cola", () -> new DrinkItem(foodItem(FoodValues.COLA)));
+        FANTA = ITEMS.register("fanta", () -> new DrinkItem(foodItem(FoodValues.FANTA)));
+        SPRITE = ITEMS.register("sprite", () -> new DrinkItem(foodItem(FoodValues.SPRITE)));
+        MELON_JUICE = ITEMS.register("melon_juice", () -> new DrinkItem(foodItem(FoodValues.MELON_JUICE)));
+        TEA = ITEMS.register("tea", () -> new DrinkItem(foodItem(FoodValues.TEA)));
+        MILK_TEA = ITEMS.register("milk_tea", () -> new DrinkItem(foodItem(FoodValues.MILK_TEA)));
+        COFFEE = ITEMS.register("coffee", () -> new DrinkItem(foodItem(FoodValues.COFFEE)));
+        SUGAR_WITH_WATER = ITEMS.register("sugar_with_water", () -> new DrinkItem(foodItem(FoodValues.SUGAR_WITH_WATER)));
+        COCONUT_JUICE_MILK = ITEMS.register("coconut_juice_milk", () -> new DrinkItem(foodItem(FoodValues.COCONUT_JUICE_MILK)));
 
-        WINE = ITEMS.register("wine", () -> new Item(foodItem(FoodValues.WINE)));
-        SPIRIT = ITEMS.register("spirit", () -> new Item(foodItem(FoodValues.SPIRIT)));
+        WINE = ITEMS.register("wine", () -> new DrinkItem(foodItem(FoodValues.WINE)));
+        SPIRIT = ITEMS.register("spirit", () -> new DrinkItem(foodItem(FoodValues.SPIRIT)));
 
-        GRAPE_LIQUEUR = ITEMS.register("grape_liqueur", () -> new Item(foodItem(FoodValues.GRAPE_LIQUEUR)));
-        LITCHI_LIQUEUR = ITEMS.register("litchi_liqueur", () -> new Item(foodItem(FoodValues.LITCHI_LIQUEUR)));
-        PEACH_LIQUEUR = ITEMS.register("peach_liqueur", () -> new Item(foodItem(FoodValues.PEACH_LIQUEUR)));
-        MANGO_LIQUEUR = ITEMS.register("mango_liqueur", () -> new Item(foodItem(FoodValues.MANGO_LIQUEUR)));
-        LEMON_LIQUEUR = ITEMS.register("lemon_liqueur", () -> new Item(foodItem(FoodValues.LEMON_LIQUEUR)));
-        POMEGRANATE_LIQUEUR = ITEMS.register("pomegranate_liqueur", () -> new Item(foodItem(FoodValues.POMEGRANATE_LIQUEUR)));
+        GRAPE_LIQUEUR = ITEMS.register("grape_liqueur", () -> new DrinkItem(foodItem(FoodValues.GRAPE_LIQUEUR)));
+        LITCHI_LIQUEUR = ITEMS.register("litchi_liqueur", () -> new DrinkItem(foodItem(FoodValues.LITCHI_LIQUEUR)));
+        PEACH_LIQUEUR = ITEMS.register("peach_liqueur", () -> new DrinkItem(foodItem(FoodValues.PEACH_LIQUEUR)));
+        MANGO_LIQUEUR = ITEMS.register("mango_liqueur", () -> new DrinkItem(foodItem(FoodValues.MANGO_LIQUEUR)));
+        LEMON_LIQUEUR = ITEMS.register("lemon_liqueur", () -> new DrinkItem(foodItem(FoodValues.LEMON_LIQUEUR)));
+        POMEGRANATE_LIQUEUR = ITEMS.register("pomegranate_liqueur", () -> new DrinkItem(foodItem(FoodValues.POMEGRANATE_LIQUEUR)));
 
-        APPLE_LIQUEUR = ITEMS.register("apple_liqueur", () -> new Item(foodItem(FoodValues.APPLE_LIQUEUR)));
-        GOLDEN_GRAPE_LIQUEUR = ITEMS.register("golden_grape_liqueur", () -> new Item(foodItem(FoodValues.GOLDEN_GRAPE_LIQUEUR)) {
+        APPLE_LIQUEUR = ITEMS.register("apple_liqueur", () -> new DrinkItem(foodItem(FoodValues.APPLE_LIQUEUR)));
+        GOLDEN_GRAPE_LIQUEUR = ITEMS.register("golden_grape_liqueur", () -> new DrinkItem(foodItem(FoodValues.GOLDEN_GRAPE_LIQUEUR)) {
             @Override
             public boolean isFoil(@NotNull ItemStack stack) {
                 return true;
             }
         });
-        GOLDEN_APPLE_LIQUEUR = ITEMS.register("golden_apple_liqueur", () -> new Item(foodItem(FoodValues.GOLDEN_APPLE_LIQUEUR)) {
+        GOLDEN_APPLE_LIQUEUR = ITEMS.register("golden_apple_liqueur", () -> new DrinkItem(foodItem(FoodValues.GOLDEN_APPLE_LIQUEUR)) {
             @Override
             public boolean isFoil(@NotNull ItemStack stack) {
                 return true;

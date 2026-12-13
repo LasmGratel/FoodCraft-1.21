@@ -2,6 +2,7 @@ package dev.lasm.foodcraft.datagen;
 
 import dev.lasm.foodcraft.FoodCraft;
 import dev.lasm.foodcraft.block.BaseMachineBlock;
+import dev.lasm.foodcraft.block.FeastBlock;
 import dev.lasm.foodcraft.datagen.BiomeModifiers.NotHolderSetWrapper;
 import dev.lasm.foodcraft.init.ModBlocks;
 import dev.lasm.foodcraft.init.ModItems;
@@ -10,6 +11,7 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 import net.minecraft.advancements.critereon.LocationPredicate;
+import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderLookup.Provider;
@@ -22,6 +24,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
@@ -35,6 +38,7 @@ import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer
 import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.predicates.LocationCheck;
+import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.neoforged.neoforge.common.Tags.Biomes;
@@ -107,6 +111,35 @@ public class LootGen {
                 LootPool.lootPool()
                     .setRolls(ConstantValue.exactly(1.0f))
                     .add(LootItem.lootTableItem(ModItems.MILL.get()))));
+
+            feastLoot(output, "steamed_fish", ModBlocks.STEAMED_FISH.get(), ModItems.STEAMED_FISH.get(), true);
+            feastLoot(output, "boiled_fish_with_pickled_cabbage", ModBlocks.BOILED_FISH_WITH_PICKLED_CABBAGE.get(), ModItems.BOILED_FISH_WITH_PICKLED_CABBAGE.get(), true);
+            feastLoot(output, "spicy_fish", ModBlocks.SPICY_FISH.get(), ModItems.SPICY_FISH.get(), true);
+            feastLoot(output, "boiled_beef", ModBlocks.BOILED_BEEF.get(), ModItems.BOILED_BEEF.get(), true);
+            feastLoot(output, "sliced_cold_chicken", ModBlocks.SLICED_COLD_CHICKEN.get(), ModItems.SLICED_COLD_CHICKEN.get(), true);
+            feastLoot(output, "scallion_chicken", ModBlocks.SCALLION_CHICKEN.get(), ModItems.SCALLION_CHICKEN.get(), true);
+            feastLoot(output, "chicken_with_chili_sauce", ModBlocks.CHICKEN_WITH_CHILI_SAUCE.get(), ModItems.CHICKEN_WITH_CHILI_SAUCE.get(), true);
+            feastLoot(output, "peppery_chicken", ModBlocks.PEPPERY_CHICKEN.get(), ModItems.PEPPERY_CHICKEN.get(), true);
+            feastLoot(output, "mushroom_chicken_soup", ModBlocks.MUSHROOM_CHICKEN_SOUP.get(), ModItems.MUSHROOM_CHICKEN_SOUP.get(), true);
+            feastLoot(output, "dumpling_platter", ModBlocks.DUMPLING_PLATTER.get(), ModItems.DUMPLING_PLATTER.get(), true);
+            feastLoot(output, "braised_pork_feast", ModBlocks.BRAISED_PORK_FEAST.get(), ModItems.BRAISED_PORK_FEAST.get(), true);
+            feastLoot(output, "pizza", ModBlocks.PIZZA.get(), ModItems.PIZZA.get(), false);
+        }
+
+        private void feastLoot(BiConsumer<ResourceKey<LootTable>, Builder> output, String name, FeastBlock block, Item feastItem, boolean dropBowlWhenPartial) {
+            var fullCondition = LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
+                .setProperties(StatePropertiesPredicate.Builder.properties()
+                    .hasProperty(block.getServingsProperty(), block.getMaxServings()));
+
+            var pool = LootPool.lootPool().setRolls(ConstantValue.exactly(1.0f));
+            if (dropBowlWhenPartial) {
+                pool.add(LootItem.lootTableItem(feastItem).when(fullCondition)
+                    .otherwise(LootItem.lootTableItem(Items.BOWL)));
+            } else {
+                pool.add(LootItem.lootTableItem(feastItem).when(fullCondition));
+            }
+            output.accept(modLootTable("blocks/" + name),
+                LootTable.lootTable().setParamSet(LootContextParamSets.BLOCK).withPool(pool));
         }
     }
 

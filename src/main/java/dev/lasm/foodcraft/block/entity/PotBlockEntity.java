@@ -7,8 +7,10 @@ import dev.lasm.foodcraft.init.ModBlockEntityTypes;
 import dev.lasm.foodcraft.init.ModItems;
 import dev.lasm.foodcraft.init.ModRecipeTypes;
 import dev.lasm.foodcraft.recipe.PotRecipe;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -117,6 +119,11 @@ public class PotBlockEntity extends BaseBlockEntity implements HeatableBlockEnti
                         blockEntity.cooked = true;
 
                         level.playSound(null, blockPos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 1.0f, 1.0f);
+                    } else if (blockEntity.cookingTime >= blockEntity.minCookingTime + Math.max(1, (blockEntity.maxCookingTime - blockEntity.minCookingTime) * 3 / 4)) {
+                        if (level instanceof ServerLevel serverLevel && level.getGameTime() % 10 == 0) {
+                            serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, blockPos.getX() + 0.5, blockPos.getY() + 0.55, blockPos.getZ() + 0.5, 2, 0.15, 0.05, 0.15, 0.02);
+                            serverLevel.playSound(null, blockPos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.25f, 1.4f);
+                        }
                     }
                 }
             }
@@ -163,6 +170,49 @@ public class PotBlockEntity extends BaseBlockEntity implements HeatableBlockEnti
         }
 
         setChanged();
+    }
+
+    public void interactWithSpatula(Level level, BlockPos pos, BlockState state, Player player) {
+        if (player.isShiftKeyDown() && !inventory.getStackInSlot(12).isEmpty()) {
+            ItemStack out = inventory.extractItem(12, 64, false);
+            if (!player.getInventory().add(out)) {
+                player.drop(out, false);
+            }
+            reset();
+            detectLit(level, pos, state, false);
+            setChanged();
+            level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.8f, 1.0f);
+            player.displayClientMessage(Component.translatable("message.foodcraft.spatula_scooped").withStyle(ChatFormatting.GREEN), true);
+            return;
+        }
+        if (lastRecipe == null) {
+            player.displayClientMessage(Component.translatable("message.foodcraft.spatula_idle").withStyle(ChatFormatting.GRAY), true);
+            return;
+        }
+        if (overcooked) {
+            player.displayClientMessage(Component.translatable("message.foodcraft.cooking_burnt").withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        if (cookingTime >= minCookingTime) {
+            cookingTime = minCookingTime;
+            setChanged();
+            level.playSound(null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.6f, 1.2f);
+            if (level instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, pos.getX() + 0.5, pos.getY() + 0.55, pos.getZ() + 0.5, 4, 0.12, 0.08, 0.12, 0.02);
+            }
+            player.displayClientMessage(Component.translatable("message.foodcraft.cooking_ready").withStyle(ChatFormatting.GOLD), true);
+        } else {
+            if (isHeated(level, pos)) {
+                cookingTime = Math.min(Math.max(0, minCookingTime - 1), cookingTime + 15);
+                setChanged();
+            }
+            level.playSound(null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.5f, 1.1f);
+            if (level instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, pos.getX() + 0.5, pos.getY() + 0.55, pos.getZ() + 0.5, 3, 0.12, 0.08, 0.12, 0.02);
+            }
+            int pct = Math.min(99, Math.round(cookingTime * 100.0f / Math.max(1, minCookingTime)));
+            player.displayClientMessage(Component.translatable("message.foodcraft.cooking_progress", pct).withStyle(ChatFormatting.YELLOW), true);
+        }
     }
 
     @Override

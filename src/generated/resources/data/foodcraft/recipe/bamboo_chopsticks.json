@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": {
+      "item": "minecraft:bamboo"
+    }
+  },
+  "pattern": [
+    " B",
+    "B "
+  ],
+  "result": {
+    "count": 1,
+    "id": "foodcraft:bamboo_chopsticks"
+  }
+}

@@ -10,8 +10,10 @@ import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 
 public class RecipeGen extends RecipeProvider {
@@ -40,6 +42,35 @@ public class RecipeGen extends RecipeProvider {
         fruitSapling(ModItems.PEAR, ModItems.PEAR_SAPLING, output);
         fruitSapling(ModItems.ORANGE, ModItems.ORANGE_SAPLING, output);
         fruitSapling(ModItems.DATE, ModItems.DATE_SAPLING, output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.BAMBOO_CHOPSTICKS.get())
+            .define('B', Items.BAMBOO)
+            .pattern(" B")
+            .pattern("B ")
+            .unlockedBy("has_bamboo", has(Items.BAMBOO))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.WOODEN_CHOPSTICKS.get())
+            .define('S', Items.STICK)
+            .pattern(" S")
+            .pattern("S ")
+            .unlockedBy("has_stick", has(Items.STICK))
+            .save(output);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.WOODEN_SPATULA.get())
+            .define('P', ItemTags.PLANKS)
+            .define('S', Items.STICK)
+            .pattern("  P")
+            .pattern(" S ")
+            .pattern("S  ")
+            .unlockedBy("has_planks", has(ItemTags.PLANKS))
+            .save(output);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.DUMPLING_PLATTER.get())
+            .requires(ModItems.DUMPLING.get(), 6)
+            .requires(Items.BOWL)
+            .unlockedBy("has_dumpling", has(ModItems.DUMPLING.get()))
+            .save(output);
     }
 
     private void fruitSapling(ItemLike fruit, Holder<Item> sapling, RecipeOutput recipeOutput) {

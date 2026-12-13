@@ -11,6 +11,7 @@ public class ForeignModTags {
     public static final TagKey<Block> HEAT_SOURCES = fdBlockTag("heat_sources");
     public static final TagKey<Block> HEAT_CONDUCTORS = fdBlockTag("heat_conductors");
     public static final TagKey<Block> TRAY_HEAT_SOURCES = fdBlockTag("tray_heat_sources");
+    public static final TagKey<Item> KNIVES = fdItemTag("tools/knives");
 
     private static TagKey<Item> fdItemTag(String path) {
         return ItemTags.create(ResourceLocation.fromNamespaceAndPath("farmersdelight", path));

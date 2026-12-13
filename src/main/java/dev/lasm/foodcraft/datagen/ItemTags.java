@@ -271,5 +271,100 @@ public class ItemTags extends ItemTagsProvider {
             ModItems.ORANGE_SAPLING.getKey(),
             ModItems.DATE_SAPLING.getKey()
         );
+
+        // Utensils & Knives
+        tag(ModTags.C_KNIVES).replace(false).add(
+            ModItems.IRON_KNIFE.getKey(),
+            ModItems.GOLD_KNIFE.getKey(),
+            ModItems.DIAMOND_KNIFE.getKey(),
+            ModItems.EMERALD_KNIFE.getKey()
+        );
+        tag(ModTags.CHOPSTICKS).replace(false).add(
+            ModItems.BAMBOO_CHOPSTICKS.getKey(),
+            ModItems.WOODEN_CHOPSTICKS.getKey()
+        );
+        tag(ModTags.C_CHOPSTICKS).replace(false).add(
+            ModItems.BAMBOO_CHOPSTICKS.getKey(),
+            ModItems.WOODEN_CHOPSTICKS.getKey()
+        );
+        tag(ModTags.SPATULAS).replace(false).add(ModItems.WOODEN_SPATULA.getKey());
+        tag(ModTags.C_SPATULAS).replace(false).add(ModItems.WOODEN_SPATULA.getKey());
+        tag(ModTags.C_SPATULA).replace(false).add(ModItems.WOODEN_SPATULA.getKey());
+
+        // Dietary Synergies
+        tag(ModTags.STAPLE_FOODS).replace(false)
+            .add(ModItems.COOKED_RICE.getKey(), ModItems.STEAMED_BUNS.getKey(), ModItems.PANCAKES.getKey())
+            .addOptionalTag(ModTags.commonItemTag("cooked_rice").location());
+
+        tag(ModTags.ICE_CREAMS).replace(false).add(
+            ModItems.ORIGINAL_ICE_CREAM.getKey(),
+            ModItems.GRAPEFRUIT_ICE_CREAM.getKey(),
+            ModItems.CHERRY_ICE_CREAM.getKey(),
+            ModItems.COCONUT_ICE_CREAM.getKey(),
+            ModItems.BANANA_ICE_CREAM.getKey(),
+            ModItems.PEACH_ICE_CREAM.getKey(),
+            ModItems.PERSIMMON_ICE_CREAM.getKey(),
+            ModItems.POMEGRANATE_ICE_CREAM.getKey(),
+            ModItems.HAWTHORN_ICE_CREAM.getKey(),
+            ModItems.LOQUAT_ICE_CREAM.getKey(),
+            ModItems.LEMON_ICE_CREAM.getKey(),
+            ModItems.PAPAYA_ICE_CREAM.getKey(),
+            ModItems.LONGAN_ICE_CREAM.getKey(),
+            ModItems.MANGO_ICE_CREAM.getKey(),
+            ModItems.LITCHI_ICE_CREAM.getKey(),
+            ModItems.PEAR_ICE_CREAM.getKey(),
+            ModItems.ORANGE_ICE_CREAM.getKey(),
+            ModItems.DATE_ICE_CREAM.getKey(),
+            ModItems.STRAWBERRY_ICE_CREAM.getKey(),
+            ModItems.GRAPE_ICE_CREAM.getKey()
+        );
+
+        tag(ModTags.COOLING_DRINKS).replace(false)
+            .addTag(ModTags.JUICES)
+            .addTag(ModTags.ICE_CREAMS)
+            .add(
+                ModItems.CARROT_JUICE.getKey(),
+                ModItems.APPLE_JUICE.getKey(),
+                ModItems.MELON_JUICE.getKey(),
+                ModItems.GOLDEN_APPLE_JUICE.getKey(),
+                ModItems.GOLDEN_GRAPE_JUICE.getKey(),
+                ModItems.SOYMILK.getKey(),
+                ModItems.SOYBEAN_MILK.getKey(),
+                ModItems.COCONUT_JUICE_MILK.getKey(),
+                ModItems.COLA.getKey(),
+                ModItems.FANTA.getKey(),
+                ModItems.SPRITE.getKey(),
+                ModItems.TEA.getKey(),
+                ModItems.MILK_TEA.getKey(),
+                ModItems.SUGAR_WITH_WATER.getKey()
+            );
+
+        tag(ModTags.SOBERING_DRINKS).replace(false).add(
+            ModItems.TEA.getKey(),
+            ModItems.SUGAR_WITH_WATER.getKey(),
+            ModItems.COFFEE.getKey()
+        );
+
+        tag(ModTags.BAR_SNACKS).replace(false).add(
+            ModItems.PEANUT.getKey(),
+            ModItems.SLICED_COLD_CHICKEN_SERVING.getKey(),
+            ModItems.PEPPERY_CHICKEN_SERVING.getKey(),
+            ModItems.COOKED_SQUID_MEAT.getKey(),
+            ModItems.SQUID_SLICE.getKey()
+        );
+
+        tag(ModTags.ALCOHOLIC_DRINKS).replace(false).add(
+            ModItems.WINE.getKey(),
+            ModItems.SPIRIT.getKey(),
+            ModItems.GRAPE_LIQUEUR.getKey(),
+            ModItems.LITCHI_LIQUEUR.getKey(),
+            ModItems.PEACH_LIQUEUR.getKey(),
+            ModItems.MANGO_LIQUEUR.getKey(),
+            ModItems.LEMON_LIQUEUR.getKey(),
+            ModItems.POMEGRANATE_LIQUEUR.getKey(),
+            ModItems.APPLE_LIQUEUR.getKey(),
+            ModItems.GOLDEN_GRAPE_LIQUEUR.getKey(),
+            ModItems.GOLDEN_APPLE_LIQUEUR.getKey()
+        );
     }
 }

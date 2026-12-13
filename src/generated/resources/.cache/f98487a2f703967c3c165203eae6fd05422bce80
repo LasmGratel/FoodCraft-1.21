@@ -1,4 +1,4 @@
-// 1.21.1	2025-05-18T17:39:17.424714	Tags for minecraft:item mod id foodcraft
+// 1.21.1	2026-12-13T09:41:58.689766	Tags for minecraft:item mod id foodcraft
 e26006235142534fe97a576817ccea1854aaa8af data/c/tags/item/crops.json
 19a2c885d02cc5b7ea3e346f667cf34fe82bc5e1 data/c/tags/item/crops/adzuki_bean.json
 ff4057e97597e778a41ac01f09cb40d48085747e data/c/tags/item/crops/banana.json
@@ -76,6 +76,10 @@ fb6f2a9e8517b609fdca6d540149012ffe672966 data/c/tags/item/juices/pearjuice.json
 bd5002233417821cd46243eb5fcbea2f11521e89 data/c/tags/item/juices/persimmonjuice.json
 4e2fdbc2e4d45873edb10fed17837f77ce02d989 data/c/tags/item/juices/pomegranatejuice.json
 9711b826478425fc54326c263ee2cd957372bb8d data/c/tags/item/juices/strawberryjuice.json
+849bf9e23ae0e48d8a2a17e17f74961e5fae90eb data/c/tags/item/tools/chopsticks.json
+71fa07f762c5ca77e0a3a1c20c4dde99a0023f2f data/c/tags/item/tools/knives.json
+8c7c8f052068da4b776b414207d1dcc59d4fe56d data/c/tags/item/tools/spatula.json
+8c7c8f052068da4b776b414207d1dcc59d4fe56d data/c/tags/item/tools/spatulas.json
 afd0a0242730761dffcbd097bb3753f8d7622cfb data/c/tags/item/vegetables.json
 2c7fe784a0fc2968af9cf27aa2886d238c48c7c3 data/c/tags/item/vegetables/cabbage.json
 475f2518a383f8c2a99fc0491e4253484ab64f23 data/c/tags/item/vegetables/corn.json
@@ -89,4 +93,12 @@ c12d5c508c893613f77918320fe0f087021b0a9e data/c/tags/item/vegetables/green_peppe
 c7833bb902d6077e9c1c5d956d6ade13bb9f4815 data/c/tags/item/vegetables/sweet_potato.json
 88c945887d938edcf9a67397c10fdf13d16796af data/c/tags/item/vegetables/tomato.json
 1d222581166c65a2cd42e496127976bc9d09f433 data/c/tags/item/vegetables/white_radish.json
+d652259c35d5145f675f018f5f9a405d170d1055 data/foodcraft/tags/item/alcoholic_drinks.json
+3a1f1d23ee10a2fa53962c2b5ecf899a94fe3d74 data/foodcraft/tags/item/bar_snacks.json
+849bf9e23ae0e48d8a2a17e17f74961e5fae90eb data/foodcraft/tags/item/chopsticks.json
+e9c1450f0a91cc6210fa094bf831daa4730ff734 data/foodcraft/tags/item/cooling_drinks.json
+cb9d830d8526c024f5278966568dc6ebbb3d2dd9 data/foodcraft/tags/item/ice_creams.json
+9cbe22e2f8b312a2f1a2b2fa445596374bb18c8d data/foodcraft/tags/item/sobering_drinks.json
+8c7c8f052068da4b776b414207d1dcc59d4fe56d data/foodcraft/tags/item/spatulas.json
+3bcb86aebc8207676607a85fdc7d432f8c9a838c data/foodcraft/tags/item/staple_foods.json
 473334469e22bbeef03050730110acb6cbfb9744 data/minecraft/tags/item/saplings.json

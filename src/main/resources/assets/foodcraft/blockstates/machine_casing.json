@@ -1,5 +1,7 @@
 {
-    "variants": {
-        "": { "model": "foodcraft:block/machine_casing" }
+  "variants": {
+    "": {
+      "model": "foodcraft:block/machine_casing"
     }
+  }
 }

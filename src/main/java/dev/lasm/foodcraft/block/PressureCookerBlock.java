@@ -42,18 +42,17 @@ public class PressureCookerBlock extends BaseMachineBlock {
 
     private static VoxelShape makeShape() {
         VoxelShape shape = Shapes.empty();
-        shape = Shapes.join(shape, Shapes.box(0.125, 0, 0.125, 0.4375, 0.0625, 0.875), BooleanOp.OR);
-        shape = Shapes.join(shape, Shapes.box(0.5625, 0, 0.125, 0.875, 0.0625, 0.875), BooleanOp.OR);
-        shape = Shapes.join(shape, Shapes.box(0.0625, 0.0625, 0.0625, 0.9375, 0.8125, 0.9375), BooleanOp.OR);
-        shape = Shapes.join(shape, Shapes.box(0, 0.75, 0.3125, 0.0625, 0.8125, 0.625), BooleanOp.OR);
-        shape = Shapes.join(shape, Shapes.box(0.9375, 0.75, 0.3125, 1, 0.8125, 0.625), BooleanOp.OR);
-        shape = Shapes.join(shape, Shapes.box(0.125, 0.8125, 0.125, 0.875, 0.9375, 0.875), BooleanOp.OR);
-        shape = Shapes.join(shape, Shapes.box(0.125, 0.9375, 0.40625, 0.875, 0.96875, 0.53125), BooleanOp.OR);
-        shape = Shapes.join(shape, Shapes.box(0.09375, 0.84375, 0.40625, 0.125, 0.96875, 0.53125), BooleanOp.OR);
-        shape = Shapes.join(shape, Shapes.box(0.875, 0.84375, 0.40625, 0.90625, 0.96875, 0.53125), BooleanOp.OR);
-        shape = Shapes.join(shape, Shapes.box(0.125, 0.96875, 0.40625, 0.15625, 1.09375, 0.53125), BooleanOp.OR);
-        shape = Shapes.join(shape, Shapes.box(0.4375, 0.96875, 0.40625, 0.46875, 1.09375, 0.53125), BooleanOp.OR);
-        shape = Shapes.join(shape, Shapes.box(0.125, 1.09375, 0.40625, 0.46875, 1.125, 0.53125), BooleanOp.OR);
+        shape = Shapes.join(shape, VoxelShapeHelper.box(2.2, 0.0, 2.2, 13.8, 1.0, 13.8), BooleanOp.OR);
+        shape = Shapes.join(shape, VoxelShapeHelper.box(1.5, 1.0, 1.5, 14.5, 11.5, 14.5), BooleanOp.OR);
+        shape = Shapes.join(shape, VoxelShapeHelper.box(1.2, 11.5, 1.2, 14.8, 12.2, 14.8), BooleanOp.OR);
+        shape = Shapes.join(shape, VoxelShapeHelper.box(1.8, 12.2, 1.8, 14.2, 13.7, 14.2), BooleanOp.OR);
+        shape = Shapes.join(shape, VoxelShapeHelper.box(3.0, 13.7, 3.0, 13.0, 14.3, 13.0), BooleanOp.OR);
+        shape = Shapes.join(shape, VoxelShapeHelper.box(0.0, 9.8, 5.5, 1.5, 11.2, 10.5), BooleanOp.OR);
+        shape = Shapes.join(shape, VoxelShapeHelper.box(14.5, 9.8, 5.5, 16.0, 11.2, 10.5), BooleanOp.OR);
+        shape = Shapes.join(shape, VoxelShapeHelper.box(1.3, 12.2, 7.2, 1.8, 15.0, 8.8), BooleanOp.OR);
+        shape = Shapes.join(shape, VoxelShapeHelper.box(14.2, 12.2, 7.2, 14.7, 15.0, 8.8), BooleanOp.OR);
+        shape = Shapes.join(shape, VoxelShapeHelper.box(1.8, 14.3, 7.2, 14.2, 15.0, 8.8), BooleanOp.OR);
+        shape = Shapes.join(shape, VoxelShapeHelper.box(7.1, 14.3, 7.1, 8.9, 16.0, 8.9), BooleanOp.OR);
 
         return shape;
     }

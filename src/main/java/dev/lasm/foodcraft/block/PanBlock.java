@@ -40,12 +40,12 @@ public class PanBlock extends BaseMachineBlock {
 
     private static VoxelShape makeShape() {
         VoxelShape shape = Shapes.empty();
-        shape = Shapes.join(shape, Shapes.box(0.25, 0, 0.0625, 0.75, 0.0625, 0.5625), BooleanOp.OR);
-        shape = Shapes.join(shape, Shapes.box(0.1875, 0.0625, 0, 0.8125, 0.125, 0.0625), BooleanOp.OR);
-        shape = Shapes.join(shape, Shapes.box(0.1875, 0.0625, 0.5625, 0.8125, 0.125, 0.625), BooleanOp.OR);
-        shape = Shapes.join(shape, Shapes.box(0.75, 0.0625, 0.0625, 0.8125, 0.125, 0.5625), BooleanOp.OR);
-        shape = Shapes.join(shape, Shapes.box(0.1875, 0.0625, 0.0625, 0.25, 0.125, 0.5625), BooleanOp.OR);
-        shape = Shapes.join(shape, Shapes.box(0.46875, 0.0625, 0.625, 0.53125, 0.125, 1), BooleanOp.OR);
+        shape = Shapes.join(shape, VoxelShapeHelper.box(2.5, 0.0, 2.5, 13.5, 0.9, 13.5), BooleanOp.OR);
+        shape = Shapes.join(shape, VoxelShapeHelper.box(2.5, 0.9, 1.5, 13.5, 2.5, 2.5), BooleanOp.OR);
+        shape = Shapes.join(shape, VoxelShapeHelper.box(2.5, 0.9, 13.5, 13.5, 2.5, 14.5), BooleanOp.OR);
+        shape = Shapes.join(shape, VoxelShapeHelper.box(1.5, 0.9, 2.5, 2.5, 2.5, 13.5), BooleanOp.OR);
+        shape = Shapes.join(shape, VoxelShapeHelper.box(13.5, 0.9, 2.5, 14.5, 2.5, 13.5), BooleanOp.OR);
+        shape = Shapes.join(shape, VoxelShapeHelper.box(6.9, 1.25, 14.5, 9.1, 2.45, 21.5), BooleanOp.OR);
 
         return shape;
     }

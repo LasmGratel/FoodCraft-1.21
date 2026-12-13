@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import dev.lasm.foodcraft.api.ItemHandlerProvider;
 import dev.lasm.foodcraft.block.entity.BrewBarrelBlockEntity;
 import dev.lasm.foodcraft.init.ModBlockEntityTypes;
+import dev.lasm.foodcraft.util.VoxelShapeHelper;
 import javax.annotation.ParametersAreNonnullByDefault;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
@@ -13,6 +14,7 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -20,6 +22,10 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 @ParametersAreNonnullByDefault
@@ -29,6 +35,25 @@ public class BrewBarrelBlock extends BaseMachineBlock {
 
     public BrewBarrelBlock(Properties properties) {
         super(properties);
+    }
+
+    public static final VoxelShape[] SHAPES = VoxelShapeHelper.make2DShapes(makeShape());
+
+    private static VoxelShape makeShape() {
+        VoxelShape shape = Shapes.empty();
+        shape = Shapes.join(shape, VoxelShapeHelper.box(1.8, 0.0, 1.8, 14.2, 2.0, 14.2), BooleanOp.OR);
+        shape = Shapes.join(shape, VoxelShapeHelper.box(1.0, 2.0, 1.0, 15.0, 13.8, 15.0), BooleanOp.OR);
+        shape = Shapes.join(shape, VoxelShapeHelper.box(1.8, 13.8, 1.8, 14.2, 15.4, 14.2), BooleanOp.OR);
+        shape = Shapes.join(shape, VoxelShapeHelper.box(6.5, 15.4, 6.5, 9.5, 16.0, 9.5), BooleanOp.OR);
+        shape = Shapes.join(shape, VoxelShapeHelper.box(7.3, 3.0, 0.0, 8.7, 5.2, 1.0), BooleanOp.OR);
+
+        return shape;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
+        CollisionContext context) {
+        return SHAPES[state.getValue(FACING).get2DDataValue()];
     }
 
     @Override

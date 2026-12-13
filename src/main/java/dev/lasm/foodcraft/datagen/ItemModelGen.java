@@ -1,7 +1,10 @@
 package dev.lasm.foodcraft.datagen;
 
 import dev.lasm.foodcraft.init.ModItems;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
@@ -26,10 +29,10 @@ public class ItemModelGen extends ItemModelProvider {
         basicItem(ModItems.GOLDEN_GRAPE_LIQUEUR.get());
         basicItem(ModItems.GOLDEN_APPLE_LIQUEUR.get());
 
-        handheldItem(ModItems.IRON_KNIFE.get());
-        handheldItem(ModItems.GOLD_KNIFE.get());
-        handheldItem(ModItems.DIAMOND_KNIFE.get());
-        handheldItem(ModItems.EMERALD_KNIFE.get());
+        knifeItem(ModItems.IRON_KNIFE.get());
+        knifeItem(ModItems.GOLD_KNIFE.get());
+        knifeItem(ModItems.DIAMOND_KNIFE.get());
+        knifeItem(ModItems.EMERALD_KNIFE.get());
 
         basicItem(ModItems.BAMBOO_CHOPSTICKS.get());
         basicItem(ModItems.WOODEN_CHOPSTICKS.get());
@@ -48,5 +51,11 @@ public class ItemModelGen extends ItemModelProvider {
         basicItem(ModItems.PEPPERY_CHICKEN_SERVING.get());
         basicItem(ModItems.MUSHROOM_CHICKEN_SOUP_SERVING.get());
         basicItem(ModItems.BRAISED_PORK_SERVING.get());
+    }
+
+    private void knifeItem(Item item) {
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+        withExistingParent(id.getPath(), modLoc("item/handheld_knife"))
+            .texture("layer0", modLoc("item/" + id.getPath()));
     }
 }

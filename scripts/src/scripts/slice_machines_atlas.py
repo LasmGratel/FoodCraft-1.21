@@ -10,100 +10,213 @@ BLOCK_DIR = Path(r"e:\FoodCraft-1.20\src\main\resources\assets\foodcraft\texture
 SCRATCH_DIR = Path(
     r"C:\Users\lasm_\.gemini\antigravity\brain\3296d27f-a449-48a6-9c0d-9aa3d7b98aa1\scratch"
 )
-ATLAS_PATH = FLOW_DIR / "Pixel_art_cooking_texture_atlas_3f26ba5b.jpg"
+ATLAS_PATH = FLOW_DIR / "Minecraft_kitchen_texture_atlas_4d7e9300.jpg"
 
-FULL_BLEED_32X32: dict[tuple[int, int], str] = {
+FULL_BLEED_20X20: dict[tuple[int, int], str] = {
     (0, 0): "machine_casing_side",
     (0, 1): "machine_casing_top",
     (0, 2): "machine_casing_bottom",
-    (0, 3): "machine_wood_panel",
-    (0, 4): "machine_drawer",
-    (0, 5): "machine_spice_shelf",
-    (0, 6): "machine_bamboo_vent",
-    (0, 7): "machine_plaster_side",
-    (1, 0): "mill_front_off",
-    (1, 1): "mill_front_on",
-    (1, 4): "mill_hopper",
-    (1, 6): "mill_flour",
-    (1, 7): "mill_grain",
-    (2, 0): "frying_pan_front_off",
-    (2, 1): "frying_pan_front_on",
-    (2, 2): "frying_pan_top_off",
-    (2, 3): "frying_pan_top_on",
-    (2, 6): "frying_pan_side_dial",
-    (2, 7): "frying_pan_oil",
-    (3, 0): "beverage_front_off",
-    (3, 1): "beverage_front_on",
-    (3, 2): "beverage_top",
-    (3, 4): "beverage_spouts",
-    (3, 5): "beverage_drip_tray",
-    (4, 0): "stove_front_off",
-    (4, 1): "stove_front_on",
-    (4, 2): "stove_top_off",
-    (4, 3): "stove_top_on",
-    (4, 4): "stove_side",
-    (4, 5): "stove_brick",
-    (4, 6): "stove_firewood",
-    (4, 7): "stove_embers",
-    (5, 5): "barrel_fu_seal",
-    (7, 7): "kitchen_cloth",
+    (0, 3): "mill_front_off",
+    (0, 4): "mill_front_on",
+    (0, 5): "mill_top_off",
+    (1, 0): "mill_top_on",
+    (1, 1): "frying_pan_front_off",
+    (1, 2): "frying_pan_front_on",
+    (1, 3): "frying_pan_top_off",
+    (1, 4): "frying_pan_top_on",
+    (1, 5): "frying_pan_side_dial",
+    (2, 0): "beverage_front_off",
+    (2, 1): "beverage_front_on",
+    (2, 2): "beverage_top",
+    (2, 3): "beverage_drip_tray",
+    (2, 4): "stove_front_off",
+    (2, 5): "stove_front_on",
+    (3, 0): "stove_top_off",
+    (3, 1): "stove_top_on",
+    (3, 2): "stove_side",
+    (3, 3): "stove_brick",
+    (3, 4): "barrel_staves",
+    (3, 5): "barrel_front_staves",
+    (4, 0): "brew_barrel_top",
+    (4, 1): "barrel_fu_seal",
+    (4, 2): "pan_iron_inner",
+    (4, 3): "pan_iron_outer",
+    (4, 4): "wood_handle",
+    (4, 5): "wok_iron_inner",
+    (5, 0): "pressure_cooker_steel",
+    (5, 1): "pressure_cooker_lid",
+    (5, 3): "chopping_board_top",
+    (5, 4): "chopping_board_side",
 }
 
-MARGIN_1_OPAQUE_32X32: dict[tuple[int, int], str] = {
-    (7, 1): "chopping_board_top",
-    (7, 2): "chopping_board_side",
-    (7, 6): "kitchen_roof_tile",
-}
+OBSOLETE_32X32_FILES = [
+    "machine_drawer.png",
+    "machine_spice_shelf.png",
+    "machine_bamboo_vent.png",
+    "machine_plaster_side.png",
+    "mill_hopper.png",
+    "mill_flour.png",
+    "mill_grain.png",
+    "frying_pan_oil.png",
+    "beverage_spouts.png",
+    "stove_firewood.png",
+    "stove_embers.png",
+    "barrel_lid_bung.png",
+    "wok_lid_cutout.png",
+    "pressure_cooker_lid_top.png",
+    "kitchen_roof_tile.png",
+    "kitchen_cloth.png",
+]
 
-CUTOUT_32X32: dict[tuple[int, int], str] = {
-    (1, 2): "mill_stone_off",
-    (1, 3): "mill_stone_on",
-    (5, 2): "barrel_lid_bung",
-    (6, 5): "wok_lid_cutout",
-    (6, 7): "pressure_cooker_lid_top",
-    (7, 3): "cleaver_cutout",
-}
 
+def sample_cell_20x20(atlas: np.ndarray, row: int, col: int) -> np.ndarray:
+    """Sample a 6x6 cell onto its exact native 20x20 grid using inner core pixel medians."""
+    cell_sz = atlas.shape[1] / 6.0
+    y0 = int(round(row * cell_sz))
+    y1 = int(round((row + 1) * cell_sz))
+    x0 = int(round(col * cell_sz))
+    x1 = int(round((col + 1) * cell_sz))
+    cell = atlas[y0:y1, x0:x1]
+    h, w = cell.shape[:2]
+    step_y = h / 20.0
+    step_x = w / 20.0
 
-def sample_cell_32x32(atlas: np.ndarray, row: int, col: int) -> np.ndarray:
-    """Sample a 256x256 atlas cell onto its exact native 32x32 pixel grid using inner 4x4 core medians."""
-    cell = atlas[row * 256 : (row + 1) * 256, col * 256 : (col + 1) * 256]
-    out = np.zeros((32, 32, 3), dtype=np.uint8)
-    for gy in range(32):
-        y0 = gy * 8 + 2
-        y1 = gy * 8 + 6
-        for gx in range(32):
-            x0 = gx * 8 + 2
-            x1 = gx * 8 + 6
-            patch = cell[y0:y1, x0:x1].reshape(-1, 3)
-            out[gy, gx] = np.median(patch, axis=0).round().astype(np.uint8)
+    out = np.zeros((20, 20, 4), dtype=np.uint8)
+    for gy in range(20):
+        iy0 = int(round((gy + 0.25) * step_y))
+        iy1 = max(iy0 + 1, int(round((gy + 0.75) * step_y)))
+        for gx in range(20):
+            ix0 = int(round((gx + 0.25) * step_x))
+            ix1 = max(ix0 + 1, int(round((gx + 0.75) * step_x)))
+            patch = cell[iy0:iy1, ix0:ix1].reshape(-1, 3)
+            out[gy, gx, :3] = np.median(patch, axis=0).round().astype(np.uint8)
+            out[gy, gx, 3] = 255
     return out
 
 
-def to_opaque_rgba(rgb: np.ndarray) -> np.ndarray:
-    rgba = np.zeros((rgb.shape[0], rgb.shape[1], 4), dtype=np.uint8)
-    rgba[..., :3] = rgb
-    rgba[..., 3] = 255
-    return rgba
+def reduce_axis_to_16(arr: np.ndarray, axis: int) -> np.ndarray:
+    """Symmetrically drop minimum-cost interior slices along `axis` down to 16px, preserving outer borders."""
+    cur = arr
+    balance = 0
+    while cur.shape[axis] > 16:
+        length = cur.shape[axis]
+        mid = (length - 1) / 2.0
+        best_idx = 1
+        best_cost = float("inf")
+        for i in range(1, length - 1):
+            s_prev = np.take(cur, i - 1, axis=axis).astype(np.int32)
+            s_curr = np.take(cur, i, axis=axis).astype(np.int32)
+            s_next = np.take(cur, i + 1, axis=axis).astype(np.int32)
+            diff = min(
+                float(np.abs(s_curr - s_prev).sum()),
+                float(np.abs(s_curr - s_next).sum()),
+            )
+            side_penalty = 500.0 if ((balance > 0 and i < mid) or (balance < 0 and i > mid)) else 0.0
+            if diff + side_penalty < best_cost:
+                best_cost = diff + side_penalty
+                best_idx = i
+        if best_idx < mid:
+            balance += 1
+        elif best_idx > mid:
+            balance -= 1
+        cur = np.delete(cur, best_idx, axis=axis)
+    return cur
 
 
-def remove_white_bg(rgb: np.ndarray) -> np.ndarray:
-    """Border-seeded 4-connected BFS flood fill to strip white background while preserving interior highlights."""
+def reduce_to_16x16(native: np.ndarray) -> np.ndarray:
+    cur = reduce_axis_to_16(native, axis=1)
+    cur = reduce_axis_to_16(cur, axis=0)
+    return cur
+
+
+def compute_magenta_bg_mask(rgb: np.ndarray) -> np.ndarray:
     h, w, _ = rgb.shape
     r = rgb[..., 0].astype(np.int16)
     g = rgb[..., 1].astype(np.int16)
     b = rgb[..., 2].astype(np.int16)
-    chroma = np.maximum(np.maximum(r, g), b) - np.minimum(np.minimum(r, g), b)
 
-    is_bg_core = (r > 232) & (g > 232) & (b > 232) & (chroma < 24)
-    is_bg_fringe = (r > 205) & (g > 205) & (b > 205) & (chroma < 26)
+    primary = (r > 180) & (b > 180) & (g < 95) & ((r - g) > 85) & ((b - g) > 85)
+    holes = (r > 190) & (b > 190) & (g < 85) & ((r - g) > 105) & ((b - g) > 105)
+    fringe = (r > 145) & (b > 140) & (g < 95) & ((r - g) > 55) & ((b - g) > 50)
 
     bg = np.zeros((h, w), dtype=bool)
     q: deque[tuple[int, int]] = deque()
 
     def seed(y: int, x: int) -> None:
-        if not bg[y, x] and is_bg_core[y, x]:
+        if not bg[y, x]:
             bg[y, x] = True
+            q.append((y, x))
+
+    for x in range(w):
+        if primary[0, x]:
+            seed(0, x)
+        if primary[h - 1, x]:
+            seed(h - 1, x)
+    for y in range(h):
+        if primary[y, 0]:
+            seed(y, 0)
+        if primary[y, w - 1]:
+            seed(y, w - 1)
+
+    hy, hx = np.where(holes & (~bg))
+    for y, x in zip(hy.tolist(), hx.tolist()):
+        seed(y, x)
+
+    while q:
+        cy, cx = q.popleft()
+        if cx > 0 and not bg[cy, cx - 1] and primary[cy, cx - 1]:
+            bg[cy, cx - 1] = True
+            q.append((cy, cx - 1))
+        if cx + 1 < w and not bg[cy, cx + 1] and primary[cy, cx + 1]:
+            bg[cy, cx + 1] = True
+            q.append((cy, cx + 1))
+        if cy > 0 and not bg[cy - 1, cx] and primary[cy - 1, cx]:
+            bg[cy - 1, cx] = True
+            q.append((cy - 1, cx))
+        if cy + 1 < h and not bg[cy + 1, cx] and primary[cy + 1, cx]:
+            bg[cy + 1, cx] = True
+            q.append((cy + 1, cx))
+
+    adj_bg = np.zeros_like(bg)
+    adj_bg[1:, :] |= bg[:-1, :]
+    adj_bg[:-1, :] |= bg[1:, :]
+    adj_bg[:, 1:] |= bg[:, :-1]
+    adj_bg[:, :-1] |= bg[:, 1:]
+    bg |= fringe & adj_bg
+    return bg
+
+
+def extract_cleaver_16x16(cell20: np.ndarray) -> np.ndarray:
+    """Strip #FF00FF background from 20x20 cleaver cell and fit cleanly onto 16x16 RGBA."""
+    bg = compute_magenta_bg_mask(cell20[..., :3])
+    rgba = cell20.copy()
+    rgba[bg, 3] = 0
+    # Crop foreground bounding box
+    ys, xs = np.where(~bg)
+    crop = rgba[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
+    # Symmetrically reduce any axis > 16 using minimum-cost interior slice drop
+    if crop.shape[1] > 16:
+        crop = reduce_axis_to_16(crop, axis=1)
+    if crop.shape[0] > 16:
+        crop = reduce_axis_to_16(crop, axis=0)
+    out = np.zeros((16, 16, 4), dtype=np.uint8)
+    dy = (16 - crop.shape[0]) // 2
+    dx = (16 - crop.shape[1]) // 2
+    out[dy : dy + crop.shape[0], dx : dx + crop.shape[1]] = crop
+    return out
+
+
+def compute_millstone_corner_mask(mill_top_off_16: np.ndarray) -> np.ndarray:
+    """Border-seeded 4-connected BFS over warm brown oak pixels (r - b > 48) around the round millstone."""
+    rgb = mill_top_off_16[..., :3].astype(np.int16)
+    warm_oak = (rgb[..., 0] - rgb[..., 2]) > 48
+    h, w = warm_oak.shape
+    corner_bg = np.zeros((h, w), dtype=bool)
+    q: deque[tuple[int, int]] = deque()
+
+    def seed(y: int, x: int) -> None:
+        if warm_oak[y, x] and not corner_bg[y, x]:
+            corner_bg[y, x] = True
             q.append((y, x))
 
     for x in range(w):
@@ -115,119 +228,103 @@ def remove_white_bg(rgb: np.ndarray) -> np.ndarray:
 
     while q:
         cy, cx = q.popleft()
-        if cx > 0 and not bg[cy, cx - 1] and is_bg_core[cy, cx - 1]:
-            bg[cy, cx - 1] = True
-            q.append((cy, cx - 1))
-        if cx + 1 < w and not bg[cy, cx + 1] and is_bg_core[cy, cx + 1]:
-            bg[cy, cx + 1] = True
-            q.append((cy, cx + 1))
-        if cy > 0 and not bg[cy - 1, cx] and is_bg_core[cy - 1, cx]:
-            bg[cy - 1, cx] = True
-            q.append((cy - 1, cx))
-        if cy + 1 < h and not bg[cy + 1, cx] and is_bg_core[cy + 1, cx]:
-            bg[cy + 1, cx] = True
-            q.append((cy + 1, cx))
+        for ny, nx in ((cy - 1, cx), (cy + 1, cx), (cy, cx - 1), (cy, cx + 1)):
+            if 0 <= ny < h and 0 <= nx < w and not corner_bg[ny, nx] and warm_oak[ny, nx]:
+                corner_bg[ny, nx] = True
+                q.append((ny, nx))
 
-    adj_bg = np.zeros_like(bg)
-    adj_bg[1:, :] |= bg[:-1, :]
-    adj_bg[:-1, :] |= bg[1:, :]
-    adj_bg[:, 1:] |= bg[:, :-1]
-    adj_bg[:, :-1] |= bg[:, 1:]
-    bg |= is_bg_fringe & adj_bg
-
-    rgba = to_opaque_rgba(rgb)
-    rgba[bg, 3] = 0
-    return rgba
+    return corner_bg
 
 
-def resize_nearest_rgba(rgba: np.ndarray, size: tuple[int, int]) -> np.ndarray:
-    im = Image.fromarray(rgba, mode="RGBA")
-    return np.array(im.resize(size, Image.Resampling.NEAREST))
-
-
-def crop_resize_opaque(
-    rgb: np.ndarray, y0: int, y1: int, x0: int, x1: int, size: tuple[int, int]
-) -> np.ndarray:
-    patch = to_opaque_rgba(rgb[y0:y1, x0:x1])
-    return resize_nearest_rgba(patch, size)
-
-
-def derive_swatches(cells: dict[tuple[int, int], np.ndarray]) -> dict[str, np.ndarray]:
-    """Derive crisp 100%-opaque 3D material swatches strictly from non-white interiors."""
+def derive_16x16_swatches(
+    cells20: dict[tuple[int, int], np.ndarray],
+    tiles16: dict[str, np.ndarray],
+) -> dict[str, np.ndarray]:
     swatches: dict[str, np.ndarray] = {}
 
-    # 1. Brewing barrel side staves (32x32 opaque from (5,1) excluding rounded white edges)
-    barrel_staves = crop_resize_opaque(cells[(5, 1)], 1, 31, 4, 28, (32, 32))
-    swatches["barrel_staves"] = barrel_staves
+    # 1. mill_stone_off & mill_stone_on (16x16 cutouts sharing exact corner mask from mill_top_off)
+    corner_mask = compute_millstone_corner_mask(tiles16["mill_top_off"])
+    stone_off = tiles16["mill_top_off"].copy()
+    stone_off[corner_mask, 3] = 0
+    swatches["mill_stone_off"] = stone_off
 
-    # 2. Brewing barrel front staves with brass tap spigot composited from (5,0)
-    barrel_front = barrel_staves.copy()
-    front_src = cells[(5, 0)]
-    # Extract brass spigot region from lower-center of (5,0) and map into barrel_front
-    spigot_y0, spigot_y1, spigot_x0, spigot_x1 = 19, 27, 13, 19
-    spigot_patch = front_src[spigot_y0:spigot_y1, spigot_x0:spigot_x1]
-    dest_y0 = 20
-    dest_x0 = 16 - (spigot_x1 - spigot_x0) // 2
-    barrel_front[
-        dest_y0 : dest_y0 + (spigot_y1 - spigot_y0),
-        dest_x0 : dest_x0 + (spigot_x1 - spigot_x0),
-        :3,
-    ] = spigot_patch
-    swatches["barrel_front_staves"] = barrel_front
+    stone_on = tiles16["mill_top_on"].copy()
+    stone_on[corner_mask, 3] = 0
+    swatches["mill_stone_on"] = stone_on
 
-    # 3. Brewing barrel top wood planks (16x16 opaque from (5,3) solid interior)
-    swatches["barrel_top_wood"] = crop_resize_opaque(cells[(5, 3)], 7, 25, 7, 25, (16, 16))
+    # 2. mill_stone_side: crisp 16x16 pale-grey horizontal stone rim band with subtle mid-seam
+    stone_pixels = stone_off[~corner_mask][..., :3]
+    lum = stone_pixels.mean(axis=1)
+    order = stone_pixels[np.argsort(lum)]
+    c_dark = order[max(0, len(order) // 8)]
+    c_mid_dark = order[(len(order) * 3) // 8]
+    c_mid = order[(len(order) * 5) // 8]
+    c_light = order[min(len(order) - 1, (len(order) * 7) // 8)]
 
-    # 4. Warm brass material swatch (16x16 opaque brushed brass from (2,6) brass dial plate border)
-    brass_bar = cells[(2, 6)][7:10, 11:21]
-    brass_v = np.concatenate([brass_bar, brass_bar[::-1]], axis=0)
-    swatches["barrel_brass"] = crop_resize_opaque(
-        np.tile(brass_v, (3, 2, 1)), 0, 16, 0, 16, (16, 16)
-    )
+    stone_side = np.zeros((16, 16, 4), dtype=np.uint8)
+    stone_side[..., 3] = 255
+    for y in range(16):
+        for x in range(16):
+            if y in (7, 8):
+                c = c_dark if (y == 7 and (x % 3 != 0)) else c_mid_dark
+            elif y in (0, 15):
+                c = c_mid_dark if ((x + y) % 2 == 0) else c_mid
+            else:
+                hval = (x * 5 + y * 11) % 7
+                if hval == 0:
+                    c = c_light
+                elif hval == 3:
+                    c = c_mid_dark
+                else:
+                    c = c_mid
+            stone_side[y, x, :3] = c
+    swatches["mill_stone_side"] = stone_side
 
-    # 5. Frying pan inner seasoned iron (16x16 opaque from (6,0) solid interior)
-    pan_inner = crop_resize_opaque(cells[(6, 0)], 7, 25, 7, 25, (16, 16))
-    swatches["pan_iron_inner"] = pan_inner
+    # 3. barrel_brass: mirror-tiled 16x16 from clean 6x6 yellow-brass dial center of (1,5)
+    brass_core = cells20[(1, 5)][7:13, 7:13]
+    brass_mirror = np.concatenate([brass_core, brass_core[:, ::-1]], axis=1)
+    brass_mirror = np.concatenate([brass_mirror, brass_mirror[::-1, :]], axis=0)
+    swatches["barrel_brass"] = np.tile(brass_mirror, (2, 2, 1))[:16, :16]
 
-    # 6. Frying pan outer forged iron (16x16 slightly darkened seasoned iron)
-    pan_outer = pan_inner.copy()
-    pan_outer[..., :3] = np.clip(
-        np.round(pan_outer[..., :3].astype(np.float32) * 0.80), 0, 255
+    # 4. pressure_cooker_valve_red: mirror-tiled 16x16 from red valve center of (5,1)
+    red_core = cells20[(5, 1)][8:11, 8:11]
+    red_mirror = np.concatenate([red_core, red_core[:, ::-1]], axis=1)
+    red_mirror = np.concatenate([red_mirror, red_mirror[::-1, :]], axis=0)
+    swatches["pressure_cooker_valve_red"] = np.tile(red_mirror, (3, 3, 1))[:16, :16]
+
+    # 5. wok_iron_outer: slightly darkened (0.84x) copy of wok_iron_inner (16x16)
+    wok_outer = tiles16["wok_iron_inner"].copy()
+    wok_outer[..., :3] = np.clip(
+        np.round(wok_outer[..., :3].astype(np.float32) * 0.84), 0, 255
     ).astype(np.uint8)
-    swatches["pan_iron_outer"] = pan_outer
+    swatches["wok_iron_outer"] = wok_outer
 
-    # 7. Warm oak cookware handle (16x16 opaque from (6,2) solid wooden handle interior)
-    handle_strip = cells[(6, 2)][14:18, 6:25]
-    handle_v = np.tile(np.concatenate([handle_strip, handle_strip[::-1]], axis=0), (2, 1, 1))
-    swatches["wood_handle"] = crop_resize_opaque(handle_v, 0, 16, 0, 19, (16, 16))
+    # 6. machine_wood_panel: clean 16x16 vertical oak planks from (0,2) middle avoiding brass corners
+    oak_mid = tiles16["machine_casing_bottom"][4:12, 4:12]
+    swatches["machine_wood_panel"] = np.tile(oak_mid, (2, 2, 1))
 
-    # 8. Chinese wok inner hammered iron (16x16 opaque from (6,3) solid interior)
-    swatches["wok_iron_inner"] = crop_resize_opaque(cells[(6, 3)], 6, 26, 6, 26, (16, 16))
-
-    # 9. Chinese wok outer dark seasoned iron (16x16 opaque from (6,4) solid interior)
-    swatches["wok_iron_outer"] = crop_resize_opaque(cells[(6, 4)], 6, 26, 6, 26, (16, 16))
-
-    # 10. Pressure cooker brushed stainless steel (16x16 opaque from (6,6) cylinder wall)
-    swatches["pressure_cooker_steel"] = crop_resize_opaque(cells[(6, 6)], 14, 30, 5, 27, (16, 16))
-
-    # 11. Pressure cooker charcoal heatproof handle (16x16 opaque from (7,0) matte grip strip)
-    pc_strip = cells[(7, 0)][12:20, 10:28]
-    pc_v = np.concatenate([pc_strip, pc_strip[::-1]], axis=0)
-    swatches["pressure_cooker_handle"] = crop_resize_opaque(pc_v, 0, 16, 0, 18, (16, 16))
-
-    # 12. Pressure cooker red pressure valve cap (16x16 opaque from (6,7) center red valve)
-    red_patch = cells[(6, 7)][14:18, 14:19]
-    red_v = np.tile(red_patch, (4, 4, 1))[:16, :16]
-    swatches["pressure_cooker_valve_red"] = to_opaque_rgba(red_v)
-
-    # 13. Millstone side stone band (16x16 opaque from (1,5) vertical stone rim interior)
-    swatches["mill_stone_side"] = crop_resize_opaque(cells[(1, 5)], 17, 26, 4, 28, (16, 16))
+    # 7. barrel_top_wood: clean 16x16 vertical cedar planks from (4,1) edges avoiding red diamond
+    fu = tiles16["barrel_fu_seal"]
+    cedar_strips = np.concatenate([fu[:, 0:4], fu[:, 12:16]], axis=1)
+    swatches["barrel_top_wood"] = np.tile(cedar_strips, (1, 2, 1))
 
     return swatches
 
 
 def save_texture(name: str, rgba: np.ndarray) -> None:
+    assert rgba.shape == (16, 16, 4), f"{name} must be 16x16 RGBA, got {rgba.shape}"
     Image.fromarray(rgba, mode="RGBA").save(BLOCK_DIR / f"{name}.png", format="PNG")
+
+
+def cleanup_obsolete_textures() -> None:
+    removed = 0
+    for fname in OBSOLETE_32X32_FILES:
+        p = BLOCK_DIR / fname
+        if p.exists():
+            p.unlink()
+            removed += 1
+    if removed:
+        print(f"Removed {removed} obsolete 32x32 texture(s)")
 
 
 def build_contact_sheet(entries: list[tuple[str, np.ndarray]]) -> Path:
@@ -258,7 +355,7 @@ def build_contact_sheet(entries: list[tuple[str, np.ndarray]]) -> Path:
         sheet.alpha_composite(zoomed, (x0, y0))
         draw.text((x0, y0 + cell_px + 4), name[:22], fill=(235, 235, 240, 255))
 
-    out_path = SCRATCH_DIR / "preview_machine_textures.png"
+    out_path = SCRATCH_DIR / "preview_machine_textures_16x16.png"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out_path, format="PNG")
     return out_path
@@ -266,41 +363,45 @@ def build_contact_sheet(entries: list[tuple[str, np.ndarray]]) -> Path:
 
 def main() -> None:
     BLOCK_DIR.mkdir(parents=True, exist_ok=True)
+    cleanup_obsolete_textures()
+
     atlas = np.array(Image.open(ATLAS_PATH).convert("RGB"))
     assert atlas.shape[:2] == (2048, 2048), f"Unexpected atlas shape {atlas.shape}"
 
-    cells: dict[tuple[int, int], np.ndarray] = {}
-    for r in range(8):
-        for c in range(8):
-            cells[(r, c)] = sample_cell_32x32(atlas, r, c)
+    cells20: dict[tuple[int, int], np.ndarray] = {}
+    for r in range(6):
+        for c in range(6):
+            cells20[(r, c)] = sample_cell_20x20(atlas, r, c)
 
+    tiles16: dict[str, np.ndarray] = {}
     entries: list[tuple[str, np.ndarray]] = []
 
-    for rc, name in FULL_BLEED_32X32.items():
-        if name == "frying_pan_oil":
-            rgba = crop_resize_opaque(cells[rc], 5, 27, 5, 27, (32, 32))
-        else:
-            rgba = to_opaque_rgba(cells[rc])
-        save_texture(name, rgba)
-        entries.append((name, rgba))
+    for rc, name in FULL_BLEED_20X20.items():
+        arr16 = reduce_to_16x16(cells20[rc])
+        tiles16[name] = arr16
+        save_texture(name, arr16)
+        entries.append((name, arr16))
 
-    for rc, name in MARGIN_1_OPAQUE_32X32.items():
-        rgba = crop_resize_opaque(cells[rc], 1, 31, 1, 31, (32, 32))
-        save_texture(name, rgba)
-        entries.append((name, rgba))
+    # (5,2) pressure_cooker_handle: crop cols x=4..20 to skip left lock-latch bleed, reduce y 20->16
+    pc_handle_crop = cells20[(5, 2)][:, 4:20]
+    pc_handle_16 = reduce_axis_to_16(pc_handle_crop, axis=0)
+    tiles16["pressure_cooker_handle"] = pc_handle_16
+    save_texture("pressure_cooker_handle", pc_handle_16)
+    entries.append(("pressure_cooker_handle", pc_handle_16))
 
-    for rc, name in CUTOUT_32X32.items():
-        rgba = remove_white_bg(cells[rc])
-        save_texture(name, rgba)
-        entries.append((name, rgba))
+    # (5,5) cleaver_cutout: #FF00FF background stripped onto 16x16 RGBA
+    cleaver_16 = extract_cleaver_16x16(cells20[(5, 5)])
+    tiles16["cleaver_cutout"] = cleaver_16
+    save_texture("cleaver_cutout", cleaver_16)
+    entries.append(("cleaver_cutout", cleaver_16))
 
-    swatches = derive_swatches(cells)
-    for name, rgba in swatches.items():
-        save_texture(name, rgba)
-        entries.append((name, rgba))
+    swatches = derive_16x16_swatches(cells20, tiles16)
+    for name, arr16 in swatches.items():
+        save_texture(name, arr16)
+        entries.append((name, arr16))
 
     preview = build_contact_sheet(entries)
-    print(f"Saved {len(entries)} machine textures to {BLOCK_DIR}")
+    print(f"Saved {len(entries)} native 16x16 machine textures to {BLOCK_DIR}")
     print(f"Contact sheet: {preview}")
 
 

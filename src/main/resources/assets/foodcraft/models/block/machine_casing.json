@@ -1,6 +1,8 @@
 {
-    "parent": "block/cube_all",
-    "textures": {
-        "all": "foodcraft:block/mill_side"
-    }
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "foodcraft:block/machine_casing_top",
+    "bottom": "foodcraft:block/machine_casing_bottom",
+    "side": "foodcraft:block/machine_casing_side"
+  }
 }

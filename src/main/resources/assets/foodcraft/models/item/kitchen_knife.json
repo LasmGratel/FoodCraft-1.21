@@ -1,5 +1,5 @@
 {
-    "parent": "item/generated",
+    "parent": "foodcraft:item/handheld_knife",
     "textures": {
         "layer0": "foodcraft:item/kitchen_knife"
     }

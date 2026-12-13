@@ -1,0 +1,76 @@
+﻿{
+    "parent":  "block/block",
+    "textures":  {
+                     "valve":  "foodcraft:block/pressure_cooker_valve_red"
+                 },
+    "elements":  [
+                     {
+                         "from":  [
+                                      7.1,
+                                      14.3,
+                                      7.1
+                                  ],
+                         "to":  [
+                                    8.9,
+                                    16.0,
+                                    8.9
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                2,
+                                                                2,
+                                                                14,
+                                                                14
+                                                            ],
+                                                     "texture":  "#valve"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               2,
+                                                               2,
+                                                               14,
+                                                               14
+                                                           ],
+                                                    "texture":  "#valve"
+                                                },
+                                       "south":  {
+                                                     "uv":  [
+                                                                2,
+                                                                2,
+                                                                14,
+                                                                14
+                                                            ],
+                                                     "texture":  "#valve"
+                                                 },
+                                       "west":  {
+                                                    "uv":  [
+                                                               2,
+                                                               2,
+                                                               14,
+                                                               14
+                                                           ],
+                                                    "texture":  "#valve"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             2,
+                                                             2,
+                                                             14,
+                                                             14
+                                                         ],
+                                                  "texture":  "#valve"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               2,
+                                                               2,
+                                                               14,
+                                                               14
+                                                           ],
+                                                    "texture":  "#valve"
+                                                }
+                                   }
+                     }
+                 ]
+}

@@ -1,8 +1,8 @@
-{
+﻿{
     "type": "foodcraft:frying",
     "fluidInput": {
         "id": "foodcraft:cooking_oil",
-        "amount": 333
+        "amount": 250
     },
     "result": {
         "id": "foodcraft:fried_tofu",

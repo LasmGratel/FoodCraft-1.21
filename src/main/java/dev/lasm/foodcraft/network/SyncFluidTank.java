@@ -20,7 +20,7 @@ public class SyncFluidTank extends FluidTank {
 
     @Override
     protected void onContentsChanged() {
-        if (onContentsChanged != null && !getFluid().isEmpty())
+        if (onContentsChanged != null)
             onContentsChanged.run();
     }
 

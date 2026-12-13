@@ -88,29 +88,20 @@ public class PotRecipe implements Recipe<RecipeWrapper> {
     @Override
     public boolean matches(RecipeWrapper container, Level level) {
         var inputs = new ArrayList<ItemStack>();
-        var inputSize = 0;
+        int totalSlots = INGREDIENT_SLOTS + STAPLE_SLOTS;
 
-        for (int j = 0; j < INGREDIENT_SLOTS; ++j) {
+        for (int j = 0; j < totalSlots && j < container.size(); ++j) {
             var stack = container.getItem(j);
             if (!stack.isEmpty()) {
-                ++inputSize;
                 inputs.add(stack);
             }
         }
 
-        var stapleInputs = new ArrayList<ItemStack>();
-        var stapleSize = 0;
+        var combined = new ArrayList<Ingredient>(ingredients.size() + staples.size());
+        combined.addAll(ingredients);
+        combined.addAll(staples);
 
-        for (int j = 0; j < STAPLE_SLOTS; ++j) {
-            var stack = container.getItem(INGREDIENT_SLOTS + j);
-            if (!stack.isEmpty()) {
-                ++stapleSize;
-                stapleInputs.add(stack);
-            }
-        }
-
-        return ingredients.size() <= inputSize && RecipeMatcher.findMatches(inputs, ingredients) != null
-            && staples.size() <= stapleSize && RecipeMatcher.findMatches(stapleInputs, staples) != null;
+        return combined.size() == inputs.size() && RecipeMatcher.findMatches(inputs, combined) != null;
     }
 
     @Override

@@ -46,13 +46,14 @@ public class ChoppingBoardBlockEntity extends BaseBlockEntity implements ItemHan
     protected void loadAdditional(CompoundTag tag, Provider registries) {
         super.loadAdditional(tag, registries);
         if (tag.contains("Inventory")) {
-            inventory.deserializeNBT(registries, tag.getCompound("Inventory"));
+            loadInventoryFixedSize(inventory, tag.getCompound("Inventory"), registries);
         }
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, Provider registries) {
         super.saveAdditional(tag, registries);
+        tag.putInt("FoodCraftVersion", CURRENT_DATA_VERSION);
         tag.put("Inventory", inventory.serializeNBT(registries));
     }
 

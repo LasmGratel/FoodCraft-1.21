@@ -4,14 +4,23 @@ import com.mojang.serialization.MapCodec;
 import dev.lasm.foodcraft.api.ItemHandlerProvider;
 import dev.lasm.foodcraft.block.entity.BrewBarrelBlockEntity;
 import dev.lasm.foodcraft.init.ModBlockEntityTypes;
+import dev.lasm.foodcraft.util.FluidHelper;
 import dev.lasm.foodcraft.util.VoxelShapeHelper;
 import javax.annotation.ParametersAreNonnullByDefault;
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -75,27 +84,111 @@ public class BrewBarrelBlock extends BaseMachineBlock {
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
-        Player player, BlockHitResult hitResult) {
-        if (!level.isClientSide && player instanceof ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof BrewBarrelBlockEntity blockEntity) {
-            serverPlayer.openMenu(blockEntity, pos);
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (random.nextInt(8) == 0 && level.getBlockEntity(pos) instanceof BrewBarrelBlockEntity barrel && !barrel.inventory.getStackInSlot(3).isEmpty()) {
+            Direction facing = state.getValue(FACING);
+            double x = pos.getX() + 0.5 + facing.getStepX() * 0.48;
+            double z = pos.getZ() + 0.5 + facing.getStepZ() * 0.48;
+            level.addParticle(ParticleTypes.DRIPPING_HONEY, x, pos.getY() + 0.18, z, 0.0, 0.0, 0.0);
         }
-
-        return InteractionResult.SUCCESS;
     }
 
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+        Player player, InteractionHand hand, BlockHitResult hitResult) {
+        if (level.getBlockEntity(pos) instanceof BrewBarrelBlockEntity barrel) {
+            if (!level.isClientSide) {
+                if (FluidHelper.interactWithFluidTank(level, pos, player, hand, stack, barrel.fluidTank, true)) {
+                    return ItemInteractionResult.SUCCESS;
+                }
+
+                if (barrel.getActiveRecipe() == null && barrel.inventory.getStackInSlot(3).isEmpty() && !stack.isEmpty()) {
+                    for (int i = 0; i < 3; i++) {
+                        if (barrel.inventory.getStackInSlot(i).isEmpty()) {
+                            barrel.inventory.setStackInSlot(i, stack.copyWithCount(1));
+                            if (!player.getAbilities().instabuild) {
+                                stack.shrink(1);
+                            }
+                            level.playSound(null, pos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.7F, 1.15F);
+                            return ItemInteractionResult.SUCCESS;
+                        }
+                    }
+                }
+            } else {
+                if (FluidHelper.interactWithFluidTank(level, pos, player, hand, stack.copy(), barrel.fluidTank, true)) {
+                    return ItemInteractionResult.SUCCESS;
+                }
+                if (barrel.getActiveRecipe() == null && barrel.inventory.getStackInSlot(3).isEmpty() && !stack.isEmpty()) {
+                    for (int i = 0; i < 3; i++) {
+                        if (barrel.inventory.getStackInSlot(i).isEmpty()) {
+                            return ItemInteractionResult.SUCCESS;
+                        }
+                    }
+                }
+            }
+        }
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+        Player player, BlockHitResult hitResult) {
+        if (level.getBlockEntity(pos) instanceof BrewBarrelBlockEntity barrel) {
+            if (!level.isClientSide) {
+                if (!barrel.inventory.getStackInSlot(3).isEmpty()) {
+                    ItemStack out = barrel.inventory.extractItem(3, 64, false);
+                    FluidHelper.giveOrDropItem(player, out);
+                    barrel.inventoryChanged();
+                    level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.8F, 1.0F);
+                } else if (barrel.getActiveRecipe() != null) {
+                    int pct = barrel.maxCookingTime > 0
+                        ? Math.min(99, Math.round((barrel.maxCookingTime - barrel.cookingTime) * 100.0F / barrel.maxCookingTime))
+                        : 0;
+                    int remSec = Math.max(0, barrel.cookingTime / 20);
+                    String timeStr = String.format("%d:%02d", remSec / 60, remSec % 60);
+                    ItemStack hint = barrel.inventory.getStackInSlot(4);
+                    Component name = hint.isEmpty() ? Component.translatable("block.foodcraft.brew_barrel") : hint.getHoverName();
+                    player.displayClientMessage(
+                        Component.translatable("message.foodcraft.brew_progress", name, pct, timeStr).withStyle(ChatFormatting.GOLD),
+                        true
+                    );
+                } else if (player.isShiftKeyDown()) {
+                    for (int i = 2; i >= 0; i--) {
+                        if (!barrel.inventory.getStackInSlot(i).isEmpty()) {
+                            FluidHelper.giveOrDropItem(player, barrel.inventory.extractItem(i, 1, false));
+                            level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.7F, 1.0F);
+                            break;
+                        }
+                    }
+                } else {
+                    player.displayClientMessage(
+                        Component.translatable("message.foodcraft.brew_status", barrel.fluidTank.getFluidAmount(), barrel.getIngredientCount())
+                            .withStyle(ChatFormatting.YELLOW),
+                        true
+                    );
+                }
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+
+        return InteractionResult.PASS;
+    }
+
+    @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (state.getBlock() != newState.getBlock()) {
             BlockEntity tileEntity = level.getBlockEntity(pos);
             if (tileEntity instanceof ItemHandlerProvider provider) {
                 var list = NonNullList.<ItemStack>create();
-                for (int i = 0; i < 5; i++) { // Skip the hint slot
+                for (int i = 0; i < 4; i++) { // Skip visual hint slot 4
                     list.add(provider.getInventory().getStackInSlot(i));
                 }
                 Containers.dropContents(level, pos, list);
                 level.updateNeighbourForOutputSignal(pos, this);
             }
-            super.onRemove(state, level, pos, newState, isMoving);
+            if (tileEntity != null) {
+                level.removeBlockEntity(pos);
+            }
         }
     }
 }

@@ -1,6 +1,7 @@
 package dev.lasm.foodcraft.block;
 
 import dev.lasm.foodcraft.api.ItemHandlerProvider;
+import dev.lasm.foodcraft.block.entity.FryingPanBlockEntity;
 import javax.annotation.ParametersAreNonnullByDefault;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
@@ -67,6 +68,9 @@ public abstract class BaseMachineBlock extends BaseEntityBlock {
                 var list = NonNullList.<ItemStack>create();
                 for (int i = 0; i < provider.getInventory().getSlots(); i++) {
                     list.add(provider.getInventory().getStackInSlot(i));
+                }
+                if (tileEntity instanceof FryingPanBlockEntity fryingPan) {
+                    list.addAll(fryingPan.drainLegacyRecovery(level));
                 }
                 Containers.dropContents(level, pos, list);
                 level.updateNeighbourForOutputSignal(pos, this);

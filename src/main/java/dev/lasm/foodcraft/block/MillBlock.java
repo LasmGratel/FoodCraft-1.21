@@ -2,13 +2,20 @@ package dev.lasm.foodcraft.block;
 
 import com.mojang.serialization.MapCodec;
 import dev.lasm.foodcraft.block.entity.MillBlockEntity;
-import dev.lasm.foodcraft.block.entity.PressureCookerBlockEntity;
 import dev.lasm.foodcraft.init.ModBlockEntityTypes;
+import dev.lasm.foodcraft.util.FluidHelper;
 import dev.lasm.foodcraft.util.VoxelShapeHelper;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -56,6 +63,7 @@ public class MillBlock extends BaseMachineBlock {
         return CODEC;
     }
 
+    @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
         return ModBlockEntityTypes.MILL.get().create(blockPos, blockState);
     }
@@ -63,18 +71,108 @@ public class MillBlock extends BaseMachineBlock {
     @Override
     public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level,
         BlockState state, BlockEntityType<T> blockEntityType) {
-        return !level.isClientSide ? createTickerHelper(blockEntityType,
+        return createTickerHelper(
+            blockEntityType,
             ModBlockEntityTypes.MILL.get(),
-            MillBlockEntity::tick) : null;
+            level.isClientSide ? MillBlockEntity::clientTick : MillBlockEntity::serverTick
+        );
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+        Player player, InteractionHand hand, BlockHitResult hitResult) {
+        if (level.getBlockEntity(pos) instanceof MillBlockEntity mill) {
+            boolean hitUpper = (hitResult.getLocation().y - pos.getY()) >= 11.0 / 16.0;
+            boolean isIng = mill.isValidIngredient(level, stack);
+            boolean isFuel = stack.getBurnTime(RecipeType.SMELTING) > 0;
+
+            if (isIng && (!isFuel || hitUpper)) {
+                if (!level.isClientSide) {
+                    int count = player.isShiftKeyDown() ? stack.getCount() : 1;
+                    ItemStack toInsert = stack.copyWithCount(count);
+                    ItemStack leftover = mill.inventory.insertItem(1, toInsert, false);
+                    int inserted = count - leftover.getCount();
+                    if (inserted > 0) {
+                        if (!player.getAbilities().instabuild) {
+                            stack.shrink(inserted);
+                        }
+                        level.playSound(null, pos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.7F, 1.1F);
+                        return ItemInteractionResult.SUCCESS;
+                    }
+                } else {
+                    ItemStack sim = mill.inventory.insertItem(1, stack.copyWithCount(1), true);
+                    if (sim.isEmpty()) {
+                        return ItemInteractionResult.SUCCESS;
+                    }
+                }
+            }
+
+            if (isFuel && (!isIng || !hitUpper)) {
+                if (!level.isClientSide) {
+                    if (FluidHelper.insertFuelOrConsumeBucket(
+                        level, pos, player, hand, stack, mill.inventory, 0,
+                        burn -> {
+                            mill.burnTime += burn;
+                            mill.maxBurnTime = Math.max(mill.maxBurnTime, mill.burnTime);
+                            mill.inventoryChanged();
+                        },
+                        player.isShiftKeyDown()
+                    )) {
+                        return ItemInteractionResult.SUCCESS;
+                    }
+                } else {
+                    return ItemInteractionResult.SUCCESS;
+                }
+            }
+        }
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
         Player player, BlockHitResult hitResult) {
-        if (!level.isClientSide && player instanceof ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof MillBlockEntity blockEntity) {
-            serverPlayer.openMenu(blockEntity, pos);
+        if (level.getBlockEntity(pos) instanceof MillBlockEntity mill) {
+            boolean hitUpper = (hitResult.getLocation().y - pos.getY()) >= 11.0 / 16.0;
+            if (!level.isClientSide) {
+                if (player.isShiftKeyDown()) {
+                    if (hitUpper) {
+                        ItemStack out = mill.inventory.extractItem(2, 64, false);
+                        if (out.isEmpty()) {
+                            out = mill.inventory.extractItem(1, 64, false);
+                            if (!out.isEmpty()) {
+                                mill.cookingTime = 0;
+                                mill.manualSpinTicks = 0;
+                                mill.inventoryChanged();
+                            }
+                        }
+                        if (!out.isEmpty()) {
+                            FluidHelper.giveOrDropItem(player, out);
+                            level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.7F, 1.0F);
+                        }
+                    } else {
+                        ItemStack fuel = mill.inventory.extractItem(0, 64, false);
+                        if (!fuel.isEmpty()) {
+                            FluidHelper.giveOrDropItem(player, fuel);
+                            level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.7F, 1.0F);
+                        }
+                    }
+                } else {
+                    ItemStack buffered = mill.inventory.extractItem(2, 64, false);
+                    if (!buffered.isEmpty()) {
+                        FluidHelper.giveOrDropItem(player, buffered);
+                        level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.7F, 1.0F);
+                    } else if (mill.hasValidIngredient(level)) {
+                        mill.crankManual();
+                        level.playSound(null, pos, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.45F, 1.0F);
+                    } else {
+                        int fuelCount = mill.inventory.getStackInSlot(0).getCount();
+                        player.displayClientMessage(Component.translatable("message.foodcraft.mill_need_ingredient", fuelCount).withStyle(ChatFormatting.YELLOW), true);
+                    }
+                }
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
-        return InteractionResult.SUCCESS;
+        return InteractionResult.PASS;
     }
 }

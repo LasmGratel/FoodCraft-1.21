@@ -4,10 +4,14 @@ import com.mojang.serialization.MapCodec;
 import dev.lasm.foodcraft.block.entity.PotBlockEntity;
 import dev.lasm.foodcraft.init.ModBlockEntityTypes;
 import dev.lasm.foodcraft.init.ModTags;
+import dev.lasm.foodcraft.util.FluidHelper;
 import dev.lasm.foodcraft.util.VoxelShapeHelper;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -73,9 +77,11 @@ public class PotBlock extends BaseMachineBlock {
     @Override
     public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level,
         BlockState state, BlockEntityType<T> blockEntityType) {
-        return !level.isClientSide ? createTickerHelper(blockEntityType,
+        return createTickerHelper(
+            blockEntityType,
             ModBlockEntityTypes.POT.get(),
-            PotBlockEntity::tick) : null;
+            level.isClientSide ? PotBlockEntity::clientTick : PotBlockEntity::serverTick
+        );
     }
 
     @Override
@@ -94,22 +100,83 @@ public class PotBlock extends BaseMachineBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
         Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (ModTags.isSpatula(stack)) {
-            if (!level.isClientSide && level.getBlockEntity(pos) instanceof PotBlockEntity blockEntity) {
-                blockEntity.interactWithSpatula(level, pos, state, player);
+        if (level.getBlockEntity(pos) instanceof PotBlockEntity pot) {
+            if (ModTags.isSpatula(stack)) {
+                if (!level.isClientSide) {
+                    pot.interactWithSpatula(level, pos, state, player);
+                }
+                return ItemInteractionResult.sidedSuccess(level.isClientSide);
             }
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+
+            if (pot.getActiveRecipe() == null
+                && pot.inventory.getStackInSlot(12).isEmpty()
+                && pot.inventory.getStackInSlot(13).isEmpty()
+                && !stack.isEmpty()) {
+                for (int i = 0; i < 12; i++) {
+                    if (pot.inventory.getStackInSlot(i).isEmpty()) {
+                        if (!level.isClientSide) {
+                            pot.inventory.setStackInSlot(i, stack.copyWithCount(1));
+                            if (!player.getAbilities().instabuild) {
+                                stack.shrink(1);
+                            }
+                            level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.7F, 1.15F);
+                            player.displayClientMessage(
+                                Component.translatable("message.foodcraft.pot_ingredient_added", pot.getIngredientCount(), 12).withStyle(ChatFormatting.YELLOW),
+                                true
+                            );
+                        }
+                        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                    }
+                }
+            }
         }
-        return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
         Player player, BlockHitResult hitResult) {
-        if (!level.isClientSide && player instanceof ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof PotBlockEntity blockEntity) {
-            serverPlayer.openMenu(blockEntity, pos);
+        if (level.getBlockEntity(pos) instanceof PotBlockEntity pot) {
+            if (!level.isClientSide) {
+                ItemStack out = pot.inventory.getStackInSlot(12);
+                if (out.isEmpty()) {
+                    out = pot.inventory.getStackInSlot(13);
+                }
+                if (!out.isEmpty()) {
+                    int slot = !pot.inventory.getStackInSlot(12).isEmpty() ? 12 : 13;
+                    FluidHelper.giveOrDropItem(player, pot.inventory.extractItem(slot, 64, false));
+                    pot.reset();
+                    PotBlockEntity.detectLit(level, pos, state, false);
+                    pot.inventoryChanged();
+                    level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.8F, 1.0F);
+                } else if (pot.getActiveRecipe() == null) {
+                    if (pot.getIngredientCount() > 0) {
+                        if (player.isShiftKeyDown()) {
+                            for (int i = 11; i >= 0; i--) {
+                                if (!pot.inventory.getStackInSlot(i).isEmpty()) {
+                                    FluidHelper.giveOrDropItem(player, pot.inventory.extractItem(i, 1, false));
+                                }
+                            }
+                        } else {
+                            for (int i = 11; i >= 0; i--) {
+                                if (!pot.inventory.getStackInSlot(i).isEmpty()) {
+                                    FluidHelper.giveOrDropItem(player, pot.inventory.extractItem(i, 1, false));
+                                    break;
+                                }
+                            }
+                        }
+                        level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.7F, 1.0F);
+                    } else {
+                        player.displayClientMessage(Component.translatable("message.foodcraft.pot_empty").withStyle(ChatFormatting.GRAY), true);
+                    }
+                } else {
+                    int pct = Math.min(100, Math.round(pot.cookingTime * 100.0F / Math.max(1, pot.minCookingTime)));
+                    player.displayClientMessage(Component.translatable("message.foodcraft.cooking_progress", pct).withStyle(ChatFormatting.YELLOW), true);
+                }
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
-        return InteractionResult.SUCCESS;
+        return InteractionResult.PASS;
     }
 }

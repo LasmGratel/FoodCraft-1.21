@@ -90,6 +90,10 @@ public class BeverageMakingBlockEntity extends BaseBlockEntity implements ItemHa
         return lastRecipe;
     }
 
+    public boolean hasActiveRecipe() {
+        return lastRecipe != null || pendingRecipeId != null;
+    }
+
     @Override
     protected void loadAdditional(CompoundTag tag, Provider registries) {
         super.loadAdditional(tag, registries);
@@ -173,14 +177,14 @@ public class BeverageMakingBlockEntity extends BaseBlockEntity implements ItemHa
     public static void tick(Level level, BlockPos blockPos, BlockState blockState, @NotNull BeverageMakingBlockEntity blockEntity) {
         blockEntity.resolvePendingRecipe(level);
 
-        if (blockEntity.cookingTime > 0 && blockEntity.lastRecipe != null) {
+        if (blockEntity.lastRecipe != null) {
             boolean working = false;
-            if (blockEntity.burnTime > 0) {
+            if (blockEntity.cookingTime > 0 && blockEntity.burnTime > 0) {
                 blockEntity.burnTime--;
                 blockEntity.cookingTime--;
                 working = true;
                 blockEntity.setChanged();
-            } else {
+            } else if (blockEntity.cookingTime > 0) {
                 int energy = 0;
                 if (blockEntity.isCooling) {
                     ItemStack coolant = blockEntity.inventory.extractItem(1, 1, true);
@@ -218,6 +222,7 @@ public class BeverageMakingBlockEntity extends BaseBlockEntity implements ItemHa
 
             detectLit(level, blockPos, blockState, working);
             if (working && level instanceof ServerLevel serverLevel && blockEntity.cookingTime % 5 == 0) {
+                blockEntity.inventoryChanged();
                 Direction facing = blockState.hasProperty(BaseMachineBlock.FACING)
                     ? blockState.getValue(BaseMachineBlock.FACING)
                     : Direction.NORTH;

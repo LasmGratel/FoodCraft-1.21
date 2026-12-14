@@ -94,7 +94,7 @@ public class BrewBarrelBlockEntity extends BaseBlockEntity implements ItemHandle
                 }
                 for (int i = 0; i < 3; i++) {
                     if (old.getSlots() > i + 1 && !old.getStackInSlot(i + 1).isEmpty()) {
-                        inventory.setStackInSlot(i, old.getStackInSlot(i + 1).copyWithCount(1));
+                        inventory.setStackInSlot(i, old.getStackInSlot(i + 1).copy());
                     }
                 }
                 if (old.getSlots() > 4) {
@@ -143,14 +143,16 @@ public class BrewBarrelBlockEntity extends BaseBlockEntity implements ItemHandle
     public static void tick(Level level, BlockPos blockPos, BlockState blockState, BrewBarrelBlockEntity blockEntity) {
         blockEntity.resolvePendingRecipe(level);
 
-        if (blockEntity.cookingTime > 0 && blockEntity.lastRecipe != null) {
-            blockEntity.cookingTime--;
-            if (level instanceof ServerLevel serverLevel && blockEntity.cookingTime % 40 == 0) {
-                serverLevel.sendParticles(
-                    ParticleTypes.BUBBLE_POP,
-                    blockPos.getX() + 0.5, blockPos.getY() + 1.04, blockPos.getZ() + 0.5,
-                    1, 0.08, 0.02, 0.08, 0.01
-                );
+        if (blockEntity.lastRecipe != null) {
+            if (blockEntity.cookingTime > 0) {
+                blockEntity.cookingTime--;
+                if (level instanceof ServerLevel serverLevel && blockEntity.cookingTime % 40 == 0) {
+                    serverLevel.sendParticles(
+                        ParticleTypes.BUBBLE_POP,
+                        blockPos.getX() + 0.5, blockPos.getY() + 1.04, blockPos.getZ() + 0.5,
+                        1, 0.08, 0.02, 0.08, 0.01
+                    );
+                }
             }
             blockEntity.setChanged();
 

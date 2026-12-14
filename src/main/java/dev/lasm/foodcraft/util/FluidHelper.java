@@ -46,12 +46,22 @@ public class FluidHelper {
                 itemHandler.extractItem(slot, 1, false);
             }
         } else if (item.is(ModTags.WATER)) {
-            if (fillIfWhole(fluidTank, new FluidStack(Fluids.WATER, 1000))) {
+            ItemStack remainder = item.getCraftingRemainingItem();
+            if ((remainder.isEmpty() || item.getCount() == 1)
+                && fillIfWhole(fluidTank, new FluidStack(Fluids.WATER, 1000))) {
                 itemHandler.extractItem(slot, 1, false);
+                if (!remainder.isEmpty()) {
+                    itemHandler.setStackInSlot(slot, remainder);
+                }
             }
         } else if (item.is(ModTags.MILK)) {
-            if (fillIfWhole(fluidTank, new FluidStack(NeoForgeMod.MILK.get(), 1000))) {
+            ItemStack remainder = item.getCraftingRemainingItem();
+            if ((remainder.isEmpty() || item.getCount() == 1)
+                && fillIfWhole(fluidTank, new FluidStack(NeoForgeMod.MILK.get(), 1000))) {
                 itemHandler.extractItem(slot, 1, false);
+                if (!remainder.isEmpty()) {
+                    itemHandler.setStackInSlot(slot, remainder);
+                }
             }
         }
     }
@@ -99,9 +109,7 @@ public class FluidHelper {
 
         if (stack.is(ModTags.WATER)) {
             if (fillIfWhole(tank, new FluidStack(Fluids.WATER, 1000))) {
-                if (!player.getAbilities().instabuild) {
-                    stack.shrink(1);
-                }
+                consumeFilledContainer(player, hand, stack);
                 level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 0.8F, 1.0F);
                 return true;
             }
@@ -110,9 +118,7 @@ public class FluidHelper {
 
         if (stack.is(ModTags.MILK)) {
             if (fillIfWhole(tank, new FluidStack(NeoForgeMod.MILK.get(), 1000))) {
-                if (!player.getAbilities().instabuild) {
-                    stack.shrink(1);
-                }
+                consumeFilledContainer(player, hand, stack);
                 level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 0.8F, 1.0F);
                 return true;
             }
@@ -193,6 +199,22 @@ public class FluidHelper {
             return true;
         }
         return false;
+    }
+
+    private static void consumeFilledContainer(Player player, InteractionHand hand, ItemStack stack) {
+        if (player.getAbilities().instabuild) {
+            return;
+        }
+        ItemStack remainder = stack.getCraftingRemainingItem();
+        stack.shrink(1);
+        if (remainder.isEmpty()) {
+            return;
+        }
+        if (stack.isEmpty()) {
+            player.setItemInHand(hand, remainder);
+        } else if (!player.getInventory().add(remainder)) {
+            player.drop(remainder, false);
+        }
     }
 
     public static void giveOrDropItem(Player player, ItemStack stack) {

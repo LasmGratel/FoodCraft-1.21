@@ -195,8 +195,8 @@ public class PotBlockEntity extends BaseBlockEntity implements HeatableBlockEnti
                         blockEntity.cooked = false;
                         blockEntity.overcooked = true;
                         blockEntity.cookingVisuals.clear();
-                        blockEntity.inventory.setStackInSlot(12, ItemStack.EMPTY);
                         blockEntity.inventory.setStackInSlot(13, new ItemStack(ModItems.OVERCOOKED_FOOD.get()));
+                        blockEntity.inventory.setStackInSlot(12, ItemStack.EMPTY);
                         level.playSound(null, blockPos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1.0f, 1.0f);
                         detectLit(level, blockPos, blockState, false);
                         blockEntity.inventoryChanged();

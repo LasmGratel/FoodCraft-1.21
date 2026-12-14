@@ -54,7 +54,7 @@ public class PressureCookerBlockEntity extends BaseBlockEntity implements Heatab
         this.inventory = new ItemStackHandler(4) {
             @Override
             public int getSlotLimit(int slot) {
-                return 1;
+                return slot == 3 ? super.getSlotLimit(slot) : 1;
             }
 
             @Override
@@ -124,15 +124,17 @@ public class PressureCookerBlockEntity extends BaseBlockEntity implements Heatab
                 }
                 for (int i = 0; i < 3; i++) {
                     if (old.getSlots() > i + 2 && !old.getStackInSlot(i + 2).isEmpty()) {
-                        inventory.setStackInSlot(i, old.getStackInSlot(i + 2).copyWithCount(1));
+                        inventory.setStackInSlot(i, old.getStackInSlot(i + 2).copy());
                     }
                 }
                 if (old.getSlots() > 5 && !old.getStackInSlot(5).isEmpty()) {
-                    inventory.setStackInSlot(3, old.getStackInSlot(5).copyWithCount(1));
+                    inventory.setStackInSlot(3, old.getStackInSlot(5).copy());
                 }
             }
         }
-        lidClosed = tag.getBoolean("LidClosed");
+        lidClosed = tag.contains("LidClosed")
+            ? tag.getBoolean("LidClosed")
+            : tag.contains("LastRecipe") && !tag.getString("LastRecipe").isEmpty();
         cookingTime = tag.getInt("CookingTime");
         maxCookingTime = tag.getInt("MaxCookingTime");
         if (tag.contains("LastRecipe")) {
@@ -174,7 +176,7 @@ public class PressureCookerBlockEntity extends BaseBlockEntity implements Heatab
         if (!lidClosed) {
             return false;
         }
-        if (lastRecipe != null) {
+        if (lastRecipe != null || pendingRecipeId != null) {
             return true;
         }
         return inventory.getStackInSlot(3).isEmpty() && hasMatchingRecipe(level);

@@ -11,6 +11,7 @@ import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -30,6 +31,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.wrapper.RangedWrapper;
 import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public class MillBlockEntity extends BaseBlockEntity implements ItemHandlerProvider {
     public static final int WORK_TIME = 40;
@@ -45,6 +47,12 @@ public class MillBlockEntity extends BaseBlockEntity implements ItemHandlerProvi
 
     public float rotationAngle = 0.0F;
     public float prevRotationAngle = 0.0F;
+
+    @Nullable
+    private RecipeHolder<MillingRecipe> lastRecipe;
+    @Nullable
+    private ResourceLocation pendingRecipeId;
+    private boolean legacyRecipeActive;
 
     private final CachedCheck<RecipeInput, MillingRecipe> quickCheck;
 
@@ -74,11 +82,23 @@ public class MillBlockEntity extends BaseBlockEntity implements ItemHandlerProvi
         if (tag.contains("Inventory")) {
             loadInventoryFixedSize(inventory, tag.getCompound("Inventory"), registries);
         }
+        int dataVersion = tag.getInt("FoodCraftVersion");
         cookingTime = tag.getInt("CookingTime");
         burnTime = tag.getInt("BurnTime");
         maxBurnTime = tag.getInt("MaxBurnTime");
         manualSpinTicks = tag.getInt("ManualSpinTicks");
         spinning = tag.getBoolean("Spinning");
+        pendingRecipeId = ResourceLocation.tryParse(tag.getString("LastRecipe"));
+        legacyRecipeActive = tag.getBoolean("LegacyRecipeActive")
+            || (dataVersion < CURRENT_DATA_VERSION && pendingRecipeId != null);
+        if (dataVersion < CURRENT_DATA_VERSION && pendingRecipeId != null) {
+            int oldMaxCookingTime = tag.getInt("MaxCookingTime");
+            int remainingTime = tag.getInt("CookingTime");
+            cookingTime = oldMaxCookingTime > 0
+                ? Math.round((oldMaxCookingTime - remainingTime) * (float) WORK_TIME / oldMaxCookingTime)
+                : 0;
+            cookingTime = Math.max(0, Math.min(WORK_TIME, cookingTime));
+        }
     }
 
     @Override
@@ -91,9 +111,25 @@ public class MillBlockEntity extends BaseBlockEntity implements ItemHandlerProvi
         tag.putInt("MaxBurnTime", maxBurnTime);
         tag.putInt("ManualSpinTicks", manualSpinTicks);
         tag.putBoolean("Spinning", spinning);
+        tag.putBoolean("LegacyRecipeActive", legacyRecipeActive);
+        if (lastRecipe != null) {
+            tag.putString("LastRecipe", lastRecipe.id().toString());
+        } else if (pendingRecipeId != null) {
+            tag.putString("LastRecipe", pendingRecipeId.toString());
+        }
     }
 
     private final Lazy<RecipeWrapper> recipeWrapperLazy = Lazy.of(() -> new RecipeWrapper(new RangedWrapper(inventory, 1, 2)));
+
+    @SuppressWarnings("unchecked")
+    private void resolvePendingRecipe(Level level) {
+        if (lastRecipe == null && pendingRecipeId != null && level instanceof ServerLevel serverLevel) {
+            lastRecipe = (RecipeHolder<MillingRecipe>) serverLevel.getRecipeManager().byKey(pendingRecipeId).orElse(null);
+            if (lastRecipe != null) {
+                pendingRecipeId = null;
+            }
+        }
+    }
 
     public boolean isValidIngredient(Level level, ItemStack stack) {
         if (stack.isEmpty()) {
@@ -120,8 +156,14 @@ public class MillBlockEntity extends BaseBlockEntity implements ItemHandlerProvi
     }
 
     public static void serverTick(Level level, BlockPos blockPos, BlockState blockState, @NotNull MillBlockEntity blockEntity) {
-        RecipeHolder<MillingRecipe> recipe = blockEntity.quickCheck.getRecipeFor(blockEntity.recipeWrapperLazy.get(), level).orElse(null);
+        blockEntity.resolvePendingRecipe(level);
+        RecipeHolder<MillingRecipe> recipe = blockEntity.lastRecipe != null
+            ? blockEntity.lastRecipe
+            : blockEntity.quickCheck.getRecipeFor(blockEntity.recipeWrapperLazy.get(), level).orElse(null);
         if (recipe == null) {
+            if (blockEntity.pendingRecipeId != null) {
+                return;
+            }
             boolean syncNeeded = blockEntity.spinning || blockEntity.cookingTime != 0 || blockEntity.manualSpinTicks != 0;
             blockEntity.cookingTime = 0;
             blockEntity.manualSpinTicks = 0;
@@ -197,7 +239,9 @@ public class MillBlockEntity extends BaseBlockEntity implements ItemHandlerProvi
             }
             if (blockEntity.cookingTime >= WORK_TIME) {
                 blockEntity.cookingTime = 0;
-                blockEntity.inventory.extractItem(1, 1, false);
+                if (!blockEntity.legacyRecipeActive) {
+                    blockEntity.inventory.extractItem(1, 1, false);
+                }
                 ItemStack result = previewResult.copy();
                 if (hasHopperBelow && blockEntity.inventory.insertItem(2, result, true).isEmpty()) {
                     blockEntity.inventory.insertItem(2, result, false);
@@ -219,6 +263,8 @@ public class MillBlockEntity extends BaseBlockEntity implements ItemHandlerProvi
                     level.addFreshEntity(drop);
                 }
                 level.playSound(null, blockPos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.6F, 1.1F);
+                blockEntity.lastRecipe = null;
+                blockEntity.legacyRecipeActive = false;
                 completed = true;
             }
         }

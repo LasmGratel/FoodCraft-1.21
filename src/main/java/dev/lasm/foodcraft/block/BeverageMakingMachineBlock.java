@@ -90,6 +90,9 @@ public class BeverageMakingMachineBlock extends BaseMachineBlock {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
         Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (level.getBlockEntity(pos) instanceof BeverageMakingBlockEntity bev) {
+            if (stack.getBurnTime(RecipeType.SMELTING) > 0 && bev.isCooling && bev.hasActiveRecipe()) {
+                return ItemInteractionResult.FAIL;
+            }
             if (!level.isClientSide) {
                 if (FluidHelper.interactWithFluidTank(level, pos, player, hand, stack, bev.fluidTank, true)) {
                     return ItemInteractionResult.SUCCESS;

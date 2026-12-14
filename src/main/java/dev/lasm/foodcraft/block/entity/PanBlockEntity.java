@@ -94,16 +94,16 @@ public class PanBlockEntity extends BaseBlockEntity implements HeatableBlockEnti
                     inventory.setStackInSlot(i, ItemStack.EMPTY);
                 }
                 if (old.getSlots() > 0 && !old.getStackInSlot(0).isEmpty()) {
-                    oilCharges = Math.min(MAX_OIL_CHARGES, oilCharges + old.getStackInSlot(0).getCount() * OIL_PER_BOTTLE);
+                    oilCharges += old.getStackInSlot(0).getCount() * OIL_PER_BOTTLE;
                 }
                 if (old.getSlots() > 1 && !old.getStackInSlot(1).isEmpty()) {
-                    inventory.setStackInSlot(0, old.getStackInSlot(1).copyWithCount(1));
+                    inventory.setStackInSlot(0, old.getStackInSlot(1).copy());
                 }
                 ItemStack oldOut = old.getSlots() > 2 && !old.getStackInSlot(2).isEmpty()
                     ? old.getStackInSlot(2)
                     : (old.getSlots() > 3 ? old.getStackInSlot(3) : ItemStack.EMPTY);
                 if (!oldOut.isEmpty()) {
-                    inventory.setStackInSlot(1, oldOut.copyWithCount(1));
+                    inventory.setStackInSlot(1, oldOut.copy());
                 }
             }
         }

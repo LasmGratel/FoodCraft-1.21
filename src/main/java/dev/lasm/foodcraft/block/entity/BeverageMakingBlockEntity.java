@@ -113,7 +113,7 @@ public class BeverageMakingBlockEntity extends BaseBlockEntity implements ItemHa
                     inventory.setStackInSlot(2, old.getStackInSlot(3));
                 }
                 if (old.getSlots() > 4 && !old.getStackInSlot(4).isEmpty()) {
-                    inventory.setStackInSlot(3, old.getStackInSlot(4).copyWithCount(1));
+                    inventory.setStackInSlot(3, old.getStackInSlot(4).copy());
                 }
             }
         }
